@@ -2,10 +2,10 @@
 .ann-stage { padding: clamp(28px, 7cqw, 64px) 16px 10px; display: grid; justify-items: center; gap: 22px; }
 .ann-book { --w: min(330px, 42cqw); position: relative; width: var(--w); aspect-ratio: 3 / 4.2; perspective: 2000px; transform-style: preserve-3d; transition: translate .9s cubic-bezier(.45, .05, .25, 1); cursor: pointer; user-select: none; touch-action: pan-y; }
 .ann-book[data-open] { translate: calc(var(--w) / 2) 0; }
-.ann-leaf { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; }
-.ann-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 3px 10px 10px 3px; overflow: hidden; }
-.ann-face.front { background: var(--paper); color: var(--wine); box-shadow: inset 14px 0 18px -14px rgba(0,0,0,.35), 0 20px 40px -20px rgba(0,0,0,.7); }
-.ann-face.back { transform: rotateY(180deg); background: color-mix(in srgb, var(--paper) 92%, var(--wine)); border-radius: 10px 3px 3px 10px; display: grid; place-items: center; box-shadow: inset -14px 0 18px -14px rgba(0,0,0,.35); }
+.ann-leaf { position: absolute; inset: 0; transform-origin: left center; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; }
+.ann-face { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; border-radius: 3px 10px 10px 3px; overflow: hidden; }
+.ann-face.front { transform: rotateY(0deg) translateZ(1px); background: var(--paper); color: var(--wine); box-shadow: inset 14px 0 18px -14px rgba(0,0,0,.35), 0 20px 40px -20px rgba(0,0,0,.7); }
+.ann-face.back { transform: rotateY(180deg) translateZ(1px); background: color-mix(in srgb, var(--paper) 92%, var(--wine)); border-radius: 10px 3px 3px 10px; display: grid; place-items: center; box-shadow: inset -14px 0 18px -14px rgba(0,0,0,.35); }
 .ann-face.back span { font: italic 600 64px var(--i-display); color: color-mix(in srgb, var(--wine) 18%, transparent); }
 .ann-face.back small { position: absolute; bottom: 12px; font-size: 12px; color: color-mix(in srgb, var(--wine) 50%, transparent); }
 
@@ -47,3 +47,9 @@
 }
 .ann-stage { position: relative; }
 .ann-stage > :not(.inv-3d) { position: relative; z-index: 1; }
+/* Show the right side of each page without relying on backface-visibility (unreliable in Safari):
+   the visible face switches halfway through the 0.9s page turn. */
+.ann-leaf .ann-face.front { visibility: visible; transition: visibility 0s .45s; }
+.ann-leaf.turned .ann-face.front { visibility: hidden; }
+.ann-leaf .ann-face.back { visibility: hidden; transition: visibility 0s .45s; }
+.ann-leaf.turned .ann-face.back { visibility: visible; }

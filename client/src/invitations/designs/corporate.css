@@ -50,7 +50,8 @@
 
 @container (max-width: 820px) {
   .cp-hero, .cp-band, .cp-band-2 { grid-template-columns: minmax(0, 1fr); }
-  .cp-badge-zone { height: 470px; }
+  .cp-badge-zone { height: 500px; padding-top: 100px; margin-top: 12px; }
+  .cp-lanyard { top: 0; height: 104px; }
 }
 .cp-hero { position: relative; }
 .cp-hero > :not(.inv-3d) { position: relative; z-index: 1; }
