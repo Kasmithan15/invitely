@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
+import GuestAccountBar from '../components/GuestAccountBar.jsx';
 import InvitationView from '../invitations/InvitationView.jsx';
 
 // The page guests open from their unique link: /i/:slug (optionally ?g=<personal token>)
@@ -37,5 +38,10 @@ export default function Invitation() {
   const onRsvp = (form) =>
     api.post(`/public/invitations/${encodeURIComponent(slug)}/rsvp`, { ...form, ...(token ? { guestToken: token } : {}) });
 
-  return <InvitationView invitation={state.data} onRsvp={onRsvp} />;
+  return (
+    <>
+      <InvitationView invitation={state.data} onRsvp={onRsvp} />
+      {token && state.data.guest && <GuestAccountBar slug={slug} token={token} guest={state.data.guest} />}
+    </>
+  );
 }

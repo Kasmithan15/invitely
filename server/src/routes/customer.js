@@ -21,6 +21,17 @@ router.get('/events', async (req, res) => {
   res.json({ events: rows.map((e) => ({ ...e, link: publicLink(req, e.slug) })) });
 });
 
+// Updates on the customer's invitations: replies, guest detail changes, edits by the admin
+router.get('/activity', async (req, res) => {
+  const rows = await query(
+    `select a.id, a.actor_name, a.actor_role, a.action, a.message, a.created_at, e.title as event_title, e.id as event_id
+     from activity a join events e on e.id = a.event_id
+     where e.customer_id = $1 order by a.created_at desc limit 200`,
+    [req.user.id],
+  );
+  res.json({ activity: rows });
+});
+
 router.use('/events', insightsRouter());
 
 export default router;

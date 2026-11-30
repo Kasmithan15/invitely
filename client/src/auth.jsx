@@ -4,6 +4,8 @@ import { api } from './api.js';
 
 const AuthContext = createContext(null);
 
+export const homeFor = (role) => ({ admin: '/admin', customer: '/portal', guest: '/guest' })[role] || '/';
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(undefined); // undefined = still checking
 
@@ -22,7 +24,7 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
-  return <AuthContext.Provider value={{ user, login, logout }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, setUser, login, logout }}>{children}</AuthContext.Provider>;
 }
 
 export const useAuth = () => useContext(AuthContext);
@@ -32,6 +34,6 @@ export function RequireRole({ role, children }) {
   const location = useLocation();
   if (user === undefined) return <div className="page-loading">Loading…</div>;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
-  if (user.role !== role) return <Navigate to={user.role === 'admin' ? '/admin' : '/portal'} replace />;
+  if (user.role !== role) return <Navigate to={homeFor(user.role)} replace />;
   return children;
 }

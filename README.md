@@ -20,6 +20,7 @@ On first start it creates:
 |---|---|---|
 | Admin | admin@example.com | Admin@12345 |
 | Demo customer | demo@example.com | Demo@12345 |
+| Demo guest | priya@example.com | Guest@12345 |
 
 It also creates five published sample invitations (one per design) with sample replies. To start from an empty database, stop the server and delete `server/.data`.
 
@@ -28,6 +29,14 @@ Run the API tests:
 ```bash
 npm test
 ```
+
+## Who can log in
+
+| Role | What they can do |
+|---|---|
+| **Admin** | Everything: customers, invitations, designs, media, every guest on the platform (with login status and reply), and the full activity log (logins, replies, detail changes, edits) filterable by role |
+| **Customer** | Their own invitations, replies, statistics, guest list and CSV; an **Updates** feed of new or changed replies and guest detail changes; their profile |
+| **Guest** | Creates a login from their personal invitation link (the link proves who they are), then sees all their invitations, changes their reply, and updates their name and phone, which flow straight to the host |
 
 ## What to try
 

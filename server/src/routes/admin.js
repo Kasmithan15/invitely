@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import express from 'express';
 import multer from 'multer';
 import { z } from 'zod';
+import { logActivity } from '../activity.js';
 import { requireRole } from '../auth.js';
 import { one, query } from '../db.js';
 import { cleanDetails, cleanTheme } from '../details.js';
@@ -21,7 +22,9 @@ router.get('/stats', async (_req, res) => {
       (select count(*) from events where status = 'published')::int as published,
       (select count(*) from rsvps)::int as responses,
       (select coalesce(sum(party_size), 0) from rsvps where status = 'attending')::int as headcount,
-      (select count(*) from media)::int as media`);
+      (select count(*) from media)::int as media,
+      (select count(*) from users where role = 'guest')::int as guest_accounts,
+      (select count(*) from guests)::int as guests`);
   const byCategory = await query(
     `select t.category, count(e.id)::int as events from templates t
      left join events e on e.template_id = t.id group by t.category order by t.category`,
@@ -60,6 +63,7 @@ router.post('/customers', async (req, res) => {
      returning id, name, email, phone, created_at`,
     [input.name, input.email, input.phone || null, await bcrypt.hash(input.password, 10)],
   );
+  await logActivity({ actor: req.user, action: 'customer', message: `Admin added customer ${customer.name} (${customer.email})` });
   res.status(201).json({ customer });
 });
 
@@ -158,6 +162,7 @@ router.post('/events', async (req, res) => {
     [e.customerId, e.templateId, e.title, slugify(e.title), JSON.stringify(e.details), JSON.stringify(e.theme), e.rsvpDeadline, e.status],
   );
   const event = await findEventFor(req.user, created.id);
+  await logActivity({ actor: req.user, action: 'invitation', eventId: event.id, message: `Admin created “${event.title}” (${event.status})` });
   res.status(201).json({ event: { ...event, link: publicLink(req, event.slug) } });
 });
 
@@ -170,6 +175,7 @@ router.patch('/events/:id', async (req, res) => {
     [e.customerId, e.templateId, e.title, JSON.stringify(e.details), JSON.stringify(e.theme), e.rsvpDeadline, e.status, req.params.id],
   );
   const event = await findEventFor(req.user, req.params.id);
+  await logActivity({ actor: req.user, action: 'invitation', eventId: event.id, message: `Admin updated “${event.title}” (${event.status})` });
   res.json({ event: { ...event, link: publicLink(req, event.slug) } });
 });
 
@@ -190,6 +196,34 @@ router.delete('/events/:id', async (req, res) => {
 });
 
 router.use('/events', insightsRouter());
+
+/* ---------- platform-wide views ---------- */
+
+router.get('/guests', async (_req, res) => {
+  const rows = await query(
+    `select g.id, g.name, g.email, g.phone, g.created_at, e.title as event_title, e.id as event_id, c.name as customer_name,
+            u.email as account_email, r.status as rsvp_status, r.party_size, r.updated_at as replied_at
+     from guests g
+     join events e on e.id = g.event_id
+     join users c on c.id = e.customer_id
+     left join users u on u.id = g.user_id
+     left join rsvps r on r.guest_id = g.id
+     order by g.created_at desc`,
+  );
+  res.json({ guests: rows });
+});
+
+router.get('/activity', async (req, res) => {
+  const role = ['admin', 'customer', 'guest'].includes(req.query.role) ? req.query.role : null;
+  const rows = await query(
+    `select a.id, a.actor_name, a.actor_role, a.action, a.message, a.created_at, e.title as event_title, e.id as event_id
+     from activity a left join events e on e.id = a.event_id
+     where ($1::text is null or a.actor_role = $1)
+     order by a.created_at desc limit 300`,
+    [role],
+  );
+  res.json({ activity: rows });
+});
 
 /* ---------- media ---------- */
 

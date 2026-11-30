@@ -19,18 +19,29 @@ const Media = lazy(() => import('./pages/admin/Media.jsx'));
 const MyEvents = lazy(() => import('./pages/portal/MyEvents.jsx'));
 const EventInsights = lazy(() => import('./pages/EventInsights.jsx'));
 const Account = lazy(() => import('./pages/Account.jsx'));
+const Updates = lazy(() => import('./pages/portal/Updates.jsx'));
+const AdminGuests = lazy(() => import('./pages/admin/Guests.jsx'));
+const AdminActivity = lazy(() => import('./pages/admin/Activity.jsx'));
+const GuestInvitations = lazy(() => import('./pages/guest/GuestInvitations.jsx'));
 
 const adminNav = [
   { to: '/admin', label: 'Dashboard', end: true },
   { to: '/admin/events', label: 'Invitations' },
   { to: '/admin/customers', label: 'Customers' },
+  { to: '/admin/guests', label: 'Guests' },
+  { to: '/admin/activity', label: 'Activity' },
   { to: '/admin/templates', label: 'Designs' },
   { to: '/admin/media', label: 'Media' },
-  { to: '/admin/account', label: 'Account' },
+  { to: '/admin/account', label: 'Profile' },
 ];
 const portalNav = [
   { to: '/portal', label: 'My invitations', end: true },
-  { to: '/portal/account', label: 'Account' },
+  { to: '/portal/updates', label: 'Updates' },
+  { to: '/portal/account', label: 'Profile' },
+];
+const guestNav = [
+  { to: '/guest', label: 'My invitations', end: true },
+  { to: '/guest/account', label: 'My details' },
 ];
 
 export default function App() {
@@ -50,6 +61,8 @@ export default function App() {
           <Route path="events/:id/edit" element={<EventEditor />} />
           <Route path="events/:id" element={<EventInsights scope="admin" />} />
           <Route path="customers" element={<Customers />} />
+          <Route path="guests" element={<AdminGuests />} />
+          <Route path="activity" element={<AdminActivity />} />
           <Route path="templates" element={<Templates />} />
           <Route path="media" element={<Media />} />
           <Route path="account" element={<Account />} />
@@ -58,6 +71,12 @@ export default function App() {
         <Route path="/portal" element={<RequireRole role="customer"><PortalLayout nav={portalNav} title="My portal" /></RequireRole>}>
           <Route index element={<MyEvents />} />
           <Route path="events/:id" element={<EventInsights scope="me" />} />
+          <Route path="updates" element={<Updates />} />
+          <Route path="account" element={<Account />} />
+        </Route>
+
+        <Route path="/guest" element={<RequireRole role="guest"><PortalLayout nav={guestNav} title="Guest" /></RequireRole>}>
+          <Route index element={<GuestInvitations />} />
           <Route path="account" element={<Account />} />
         </Route>
 

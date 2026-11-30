@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import ActivityFeed from '../../components/ActivityFeed.jsx';
 import { api, CATEGORY_LABEL, formatDate } from '../../api.js';
 import { useAuth } from '../../auth.jsx';
 import { useLoad } from '../../components/ui.jsx';
@@ -7,6 +8,7 @@ import { SWATCH } from '../../invitations/registry.js';
 export default function MyEvents() {
   const { user } = useAuth();
   const { data, error } = useLoad(() => api.get('/me/events'), []);
+  const feed = useLoad(() => api.get('/me/activity'), []);
   const events = data?.events || [];
   return (
     <>
@@ -34,6 +36,10 @@ export default function MyEvents() {
           </Link>
         ))}
       </div>
+      <section className="stack">
+        <div className="spread"><h2>Latest updates</h2><Link to="/portal/updates" className="btn sm">See all updates</Link></div>
+        <ActivityFeed items={feed.data?.activity.slice(0, 6)} eventLink={(id) => `/portal/events/${id}`} empty="No updates yet." />
+      </section>
     </>
   );
 }

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { api, CATEGORY_LABEL } from '../api.js';
-import { useAuth } from '../auth.jsx';
+import { homeFor, useAuth } from '../auth.jsx';
 import { Logo } from '../components/PortalLayout.jsx';
 import { useLoad } from '../components/ui.jsx';
 import { SWATCH } from '../invitations/registry.js';
@@ -17,7 +17,7 @@ export default function Home() {
   const { user } = useAuth();
   const { data } = useLoad(() => api.get('/public/templates'), []);
   const templates = data?.templates || [];
-  const portal = user ? (user.role === 'admin' ? '/admin' : '/portal') : '/login';
+  const portal = user ? homeFor(user.role) : '/login';
 
   return (
     <div className="landing">

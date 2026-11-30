@@ -9,6 +9,7 @@ import { config } from './config.js';
 import adminRoutes from './routes/admin.js';
 import authRoutes from './routes/auth.js';
 import customerRoutes from './routes/customer.js';
+import guestRoutes from './routes/guest.js';
 import publicRoutes from './routes/public.js';
 import { HttpError } from './util.js';
 
@@ -55,6 +56,7 @@ export function createApp() {
   app.use('/api/auth', authRoutes);
   app.use('/api/admin', adminRoutes);
   app.use('/api/me', customerRoutes);
+  app.use('/api/guest', guestRoutes);
   app.use('/api/public', publicRoutes);
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 
