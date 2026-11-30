@@ -32,7 +32,7 @@ export default function Home() {
           <p>Weddings, birthdays, engagements, anniversaries and corporate events. Each invitation gets its own link, guests reply in seconds, and hosts see every response live.</p>
           <div className="row">
             <Link to={portal} className="btn primary">{user ? 'Go to portal' : 'Log in to start'}</Link>
-            <a href="#designs" className="btn">See the designs</a>
+            <button type="button" className="btn" onClick={() => document.getElementById('designs')?.scrollIntoView({ behavior: 'smooth' })}>See the designs</button>
           </div>
         </div>
         <div className="hero-stack">

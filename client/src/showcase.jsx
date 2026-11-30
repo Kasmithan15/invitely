@@ -42,6 +42,7 @@ function Showcase() {
           ))}
         </nav>
         <button type="button" className="sc-replay" onClick={() => setReplay((r) => r + 1)}>Replay</button>
+        {window.location.hostname.endsWith('github.io') && <a className="sc-admin" href="./app/">Admin panel</a>}
       </header>
       <p className="sc-note">{t.name}: {t.description} Sample details; replies sent from this preview are not saved.</p>
       <main className="sc-stage">

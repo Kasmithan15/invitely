@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { api, CATEGORY_LABEL, formatDate } from '../api.js';
+import { api, CATEGORY_LABEL, downloadCsv, formatDate } from '../api.js';
 import { CopyLink, copyText, toast, useLoad } from '../components/ui.jsx';
 
 const COLORS = { attending: '#1f8a5b', maybe: '#d69e2e', declined: '#c0392b', pending: '#a99fb0' };
@@ -78,7 +78,7 @@ export default function EventInsights({ scope }) {
         </div>
         <div className="row">
           {scope === 'admin' && <Link className="btn" to={`/admin/events/${event.id}/edit`}>Edit</Link>}
-          <a className="btn" href={`/api${base}/rsvps.csv`}>Download CSV</a>
+          <button className="btn" onClick={() => downloadCsv(`${base}/rsvps.csv`).catch((e) => toast(e.message))}>Download CSV</button>
         </div>
       </div>
 

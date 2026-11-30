@@ -13,7 +13,7 @@ body { background: var(--sc-bg); color: var(--on-plum); font: 15px/1.5 Inter, sy
 .sc-tabs a { flex-shrink: 0; padding: 8px 14px; border-radius: 99px; text-decoration: none; color: color-mix(in srgb, var(--on-plum) 72%, transparent); font-weight: 500; white-space: nowrap; transition: background .2s, color .2s; }
 .sc-tabs a:hover { color: #fff; background: rgba(255, 255, 255, .08); }
 .sc-tabs a.on { background: var(--rose); color: #fff; box-shadow: 0 4px 14px -4px rgba(240, 112, 143, .6); }
-.sc-replay { font: 500 14px inherit; font-family: inherit; color: var(--gold); background: transparent; border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent); border-radius: 99px; padding: 7px 16px; cursor: pointer; transition: background .2s; }
+.sc-replay { font-family: inherit; font-weight: 500; font-size: 14px; color: var(--gold); background: transparent; border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent); border-radius: 99px; padding: 7px 16px; cursor: pointer; transition: background .2s; }
 .sc-replay:hover { background: color-mix(in srgb, var(--gold) 14%, transparent); }
 .sc-tabs a:focus-visible, .sc-replay:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .sc-note { margin: 0; padding: 7px max(4vw, 16px); font-size: 13px; color: color-mix(in srgb, var(--on-plum) 75%, transparent); background: var(--plum-2); }
@@ -30,3 +30,7 @@ body { background: var(--sc-bg); color: var(--on-plum); font: 15px/1.5 Inter, sy
   .sc-tabs a { padding: 6px 11px; font-size: 14px; }
   .sc-replay { padding: 6px 10px; font-size: 13px; }
 }
+.sc-admin { flex-shrink: 0; font-weight: 600; font-size: 14px; color: var(--plum); background: var(--gold); border-radius: 99px; padding: 7px 16px; text-decoration: none; white-space: nowrap; }
+.sc-admin:hover { filter: brightness(1.08); }
+.sc-admin:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (max-width: 600px) { .sc-admin { padding: 6px 10px; font-size: 13px; } }

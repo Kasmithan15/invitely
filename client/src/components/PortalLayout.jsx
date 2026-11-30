@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { IS_DEMO } from '../api.js';
 import { useAuth } from '../auth.jsx';
 
 export function Logo() {
@@ -31,6 +32,22 @@ export default function PortalLayout({ nav }) {
         </div>
       </aside>
       <main className="main">
+        {IS_DEMO && (
+          <div className="demo-banner">
+            <span><b>Demo mode.</b> Everything works, but data is saved only in this browser. The hosted version uses a shared database.</span>
+            <button
+              className="btn sm"
+              onClick={async () => {
+                if (!window.confirm('Reset the demo to its sample data? Your changes in this browser will be removed.')) return;
+                (await import('../demo/mockApi.js')).resetDemo();
+                window.location.hash = '#/login';
+                window.location.reload();
+              }}
+            >
+              Reset demo data
+            </button>
+          </div>
+        )}
         <Suspense fallback={<div className="page-loading">Loading…</div>}>
           <Outlet />
         </Suspense>

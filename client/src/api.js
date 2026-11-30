@@ -1,5 +1,12 @@
+export const IS_DEMO = import.meta.env.VITE_DEMO === '1';
+
 // Small wrapper around fetch. The session lives in an httpOnly cookie, so no token handling is needed here.
+// In the GitHub Pages demo build the same calls are answered by an in-browser mock (src/demo/mockApi.js).
 async function request(method, url, body) {
+  if (IS_DEMO) {
+    const mock = await import('./demo/mockApi.js');
+    return mock.handle(method, url, body);
+  }
   const options = { method, credentials: 'same-origin', headers: {} };
   if (body instanceof FormData) {
     options.body = body;
@@ -25,6 +32,28 @@ export const api = {
   patch: (url, body = {}) => request('PATCH', url, body),
   del: (url) => request('DELETE', url),
 };
+
+// Downloads a CSV export (works with the real server and the demo)
+export async function downloadCsv(url) {
+  let text;
+  let filename = 'responses.csv';
+  if (IS_DEMO) {
+    const r = await request('GET', url);
+    text = r.__csv;
+    filename = r.filename;
+  } else {
+    const res = await fetch(`/api${url}`, { credentials: 'same-origin' });
+    if (!res.ok) throw new Error('Download failed');
+    text = await res.text();
+    filename = res.headers.get('content-disposition')?.match(/filename="(.+)"/)?.[1] || filename;
+  }
+  const href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+  const a = Object.assign(document.createElement('a'), { href, download: filename });
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(href), 1000);
+}
 
 export function formatDate(iso, opts = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) {
   if (!iso) return '';

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, CATEGORY_LABEL } from '../../api.js';
 import FieldForm from '../../components/FieldForm.jsx';
 import { CopyLink, toast } from '../../components/ui.jsx';
@@ -13,6 +13,7 @@ const THEME_LABEL = {
 export default function EventEditor() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [search] = useSearchParams();
   const [templates, setTemplates] = useState([]);
   const [customers, setCustomers] = useState([]);
   const [form, setForm] = useState(null);
@@ -32,7 +33,7 @@ export default function EventEditor() {
           setSaved(ev);
           setForm({ customerId: ev.customer_id, templateId: ev.template_id, title: ev.title, status: ev.status, rsvpDeadline: ev.rsvp_deadline || '', details: ev.details, theme: ev.theme });
         } else {
-          const wanted = new URLSearchParams(window.location.search).get('template');
+          const wanted = search.get('template');
           const first = t.templates.find((x) => x.id === wanted) || t.templates.find((x) => x.is_active) || t.templates[0];
           setForm({ customerId: c.customers[0]?.id || '', templateId: first.id, title: '', status: 'draft', rsvpDeadline: '', details: first.default_details, theme: first.default_theme });
         }
