@@ -1,0 +1,290 @@
+// Reusable invitation designs. Each one is:
+//  - key: the React component that draws it (client/src/invitations/registry.js)
+//  - field_schema: the fields the admin can edit, so a design is customised without code changes
+//  - default_details / default_theme: starting values for a new event
+// Field types: text, textarea, date, time, number, url, image, images, list (with sub-fields)
+
+const when = {
+  group: 'Date and place',
+  fields: [
+    { key: 'date', label: 'Date', type: 'date', required: true },
+    { key: 'time', label: 'Start time', type: 'time' },
+    { key: 'venueName', label: 'Venue name', type: 'text' },
+    { key: 'venueAddress', label: 'Venue address', type: 'textarea' },
+    { key: 'mapUrl', label: 'Map link (Google Maps etc.)', type: 'url' },
+  ],
+};
+
+const schedule = (label = 'Programme') => ({
+  key: 'schedule',
+  label,
+  type: 'list',
+  fields: [
+    { key: 'time', label: 'Time', type: 'time' },
+    { key: 'title', label: 'What happens', type: 'text' },
+    { key: 'place', label: 'Where', type: 'text' },
+  ],
+});
+
+const extras = {
+  group: 'Guest information',
+  fields: [
+    { key: 'dressCode', label: 'Dress code', type: 'text' },
+    { key: 'notes', label: 'Notes for guests', type: 'textarea' },
+    { key: 'contactName', label: 'RSVP contact name', type: 'text' },
+    { key: 'contactPhone', label: 'RSVP contact phone', type: 'text' },
+  ],
+};
+
+export const TEMPLATES = [
+  {
+    key: 'wedding-garland',
+    category: 'wedding',
+    name: 'Floral Garland',
+    description: 'A garland of flowers and leaves with a 3D envelope opening. No religious symbols, suits every faith.',
+    field_schema: [
+      {
+        group: 'Couple',
+        fields: [
+          { key: 'hostLine', label: 'Opening line', type: 'text' },
+          { key: 'partner1', label: 'First partner (short name)', type: 'text', required: true },
+          { key: 'partner1Full', label: 'First partner (full name)', type: 'text' },
+          { key: 'partner2', label: 'Second partner (short name)', type: 'text', required: true },
+          { key: 'partner2Full', label: 'Second partner (full name)', type: 'text' },
+          { key: 'message', label: 'Invitation message', type: 'textarea' },
+          { key: 'photo', label: 'Couple photo', type: 'image' },
+        ],
+      },
+      when,
+      { group: 'Schedule', fields: [schedule('The day')] },
+      extras,
+    ],
+    default_details: {
+      hostLine: 'Together with their families',
+      partner1: 'Aria',
+      partner1Full: 'Aria Menon',
+      partner2: 'Samuel',
+      partner2Full: 'Samuel Clarke',
+      message: 'joyfully invite you to celebrate their marriage and the beginning of their life together',
+      photo: '',
+      date: '2027-02-13',
+      time: '16:00',
+      venueName: 'The Glasshouse Gardens',
+      venueAddress: '12 Rosewood Lane, Riverside',
+      mapUrl: '',
+      schedule: [
+        { time: '16:00', title: 'Ceremony', place: 'Garden lawn' },
+        { time: '17:30', title: 'Drinks and photos', place: 'Orangery terrace' },
+        { time: '19:00', title: 'Dinner and dancing', place: 'The Glasshouse' },
+      ],
+      dressCode: 'Festive formal',
+      notes: 'Vegetarian, vegan and halal menus are available. Tell us what you need.',
+      contactName: 'Aria',
+      contactPhone: '+1 555 555 0142',
+    },
+    default_theme: { primary: '#3b1530', accent: '#a67a2e', background: '#f3dcd8', flower: '#d98a95', leaf: '#6f8f72' },
+  },
+  {
+    key: 'birthday-balloons',
+    category: 'birthday',
+    name: 'Balloon Party',
+    description: 'Floating 3D balloons you can pop, and a cake whose candles guests blow out.',
+    field_schema: [
+      {
+        group: 'Birthday',
+        fields: [
+          { key: 'name', label: 'Birthday person', type: 'text', required: true },
+          { key: 'age', label: 'Age they are turning', type: 'number' },
+          { key: 'message', label: 'Message', type: 'textarea' },
+          { key: 'photo', label: 'Photo', type: 'image' },
+        ],
+      },
+      when,
+      { group: 'Schedule', fields: [schedule('Party plan')] },
+      extras,
+    ],
+    default_details: {
+      name: 'Maya',
+      age: 30,
+      message: 'Join us for cake, games and dancing under the city lights.',
+      photo: '',
+      date: '2027-03-20',
+      time: '18:00',
+      venueName: 'Lantern Rooftop',
+      venueAddress: '48 Harbour Street, 9th floor',
+      mapUrl: '',
+      schedule: [
+        { time: '18:00', title: 'Welcome drinks', place: 'Rooftop bar' },
+        { time: '19:30', title: 'Dinner and cake', place: 'Garden tables' },
+        { time: '21:00', title: 'Dancing', place: 'Main deck' },
+      ],
+      dressCode: 'Bright colours welcome',
+      notes: 'Your company is the only present needed.',
+      contactName: 'Jordan',
+      contactPhone: '+1 555 555 0177',
+    },
+    default_theme: { primary: '#1d1a4f', accent: '#ff4f8b', background: '#ffd84d', balloon1: '#ff4f8b', balloon2: '#3dc6ff', balloon3: '#7c5cff' },
+  },
+  {
+    key: 'engagement-ring',
+    category: 'engagement',
+    name: 'The Ring',
+    description: 'A real-time 3D ring that guests can spin, with light catching the gold and the stone.',
+    field_schema: [
+      {
+        group: 'Couple',
+        fields: [
+          { key: 'partner1', label: 'First partner', type: 'text', required: true },
+          { key: 'partner2', label: 'Second partner', type: 'text', required: true },
+          { key: 'headline', label: 'Headline', type: 'text' },
+          { key: 'message', label: 'Message', type: 'textarea' },
+          { key: 'photo', label: 'Couple photo', type: 'image' },
+        ],
+      },
+      when,
+      { group: 'Schedule', fields: [schedule('Evening')] },
+      extras,
+    ],
+    default_details: {
+      partner1: 'Leah',
+      partner2: 'Omar',
+      headline: 'are engaged',
+      message: 'We said yes. Join our families for an evening of food, music and celebration.',
+      photo: '',
+      date: '2027-01-23',
+      time: '19:00',
+      venueName: 'The Orchard House',
+      venueAddress: '3 Willow Road, Greenhill',
+      mapUrl: '',
+      schedule: [
+        { time: '19:00', title: 'Welcome', place: 'Courtyard' },
+        { time: '19:45', title: 'Ring ceremony and toasts', place: 'Main hall' },
+        { time: '20:30', title: 'Dinner and music', place: 'Main hall' },
+      ],
+      dressCode: 'Evening wear',
+      notes: 'Children are very welcome.',
+      contactName: 'Leah',
+      contactPhone: '+1 555 555 0163',
+    },
+    default_theme: { primary: '#f4efe6', accent: '#e3c27a', background: '#0f2a2a', stone: '#bfe3ff' },
+  },
+  {
+    key: 'anniversary-book',
+    category: 'anniversary',
+    name: 'Memory Book',
+    description: 'A 3D photo book whose pages turn, counting up the years together.',
+    field_schema: [
+      {
+        group: 'Couple',
+        fields: [
+          { key: 'partner1', label: 'First partner', type: 'text', required: true },
+          { key: 'partner2', label: 'Second partner', type: 'text', required: true },
+          { key: 'years', label: 'Years together', type: 'number' },
+          { key: 'since', label: 'Married since (year)', type: 'text' },
+          { key: 'message', label: 'Message', type: 'textarea' },
+          { key: 'photos', label: 'Photos for the book', type: 'images' },
+        ],
+      },
+      when,
+      { group: 'Schedule', fields: [schedule('Evening')] },
+      extras,
+    ],
+    default_details: {
+      partner1: 'Ruth',
+      partner2: 'David',
+      years: 25,
+      since: '2002',
+      message: 'Twenty-five years of love, laughter and family. Celebrate with us.',
+      photos: [],
+      date: '2027-04-17',
+      time: '18:30',
+      venueName: 'Maple Hall',
+      venueAddress: '77 Chestnut Avenue, Old Town',
+      mapUrl: '',
+      schedule: [
+        { time: '18:30', title: 'Drinks', place: 'Terrace' },
+        { time: '19:30', title: 'Dinner', place: 'Maple Hall' },
+        { time: '21:00', title: 'Our first dance, again', place: 'Ballroom' },
+      ],
+      dressCode: 'Smart',
+      notes: '',
+      contactName: 'Hannah (our daughter)',
+      contactPhone: '+1 555 555 0119',
+    },
+    default_theme: { primary: '#5a1a2b', accent: '#c9a25a', background: '#2a0d16', paper: '#f6efe6' },
+  },
+  {
+    key: 'corporate-pass',
+    category: 'corporate',
+    name: 'Event Pass',
+    description: 'A 3D event badge that tilts with the pointer, with agenda, speakers and calendar file.',
+    field_schema: [
+      {
+        group: 'Event',
+        fields: [
+          { key: 'companyName', label: 'Company', type: 'text', required: true },
+          { key: 'eventName', label: 'Event name', type: 'text', required: true },
+          { key: 'tagline', label: 'Tagline', type: 'textarea' },
+          { key: 'logo', label: 'Company logo', type: 'image' },
+        ],
+      },
+      {
+        group: 'Date and place',
+        fields: [
+          { key: 'date', label: 'Date', type: 'date', required: true },
+          { key: 'time', label: 'Start time', type: 'time' },
+          { key: 'endTime', label: 'End time', type: 'time' },
+          { key: 'venueName', label: 'Venue name', type: 'text' },
+          { key: 'venueAddress', label: 'Venue address', type: 'textarea' },
+          { key: 'mapUrl', label: 'Map link', type: 'url' },
+        ],
+      },
+      {
+        group: 'Agenda and speakers',
+        fields: [
+          schedule('Agenda'),
+          {
+            key: 'speakers',
+            label: 'Speakers',
+            type: 'list',
+            fields: [
+              { key: 'name', label: 'Name', type: 'text' },
+              { key: 'role', label: 'Role', type: 'text' },
+            ],
+          },
+        ],
+      },
+      extras,
+    ],
+    default_details: {
+      companyName: 'Northwind Labs',
+      eventName: 'Future of Work Summit 2027',
+      tagline: 'One day of talks, demos and conversations about how teams will work next.',
+      logo: '',
+      date: '2027-05-12',
+      time: '09:00',
+      endTime: '17:30',
+      venueName: 'Harbour Convention Centre, Hall B',
+      venueAddress: '1 Pier Road, Bayside',
+      mapUrl: '',
+      schedule: [
+        { time: '09:00', title: 'Registration and coffee', place: 'Foyer' },
+        { time: '10:00', title: 'Keynote: Teams in 2030', place: 'Hall B' },
+        { time: '11:30', title: 'Product demos', place: 'Demo floor' },
+        { time: '13:00', title: 'Lunch', place: 'Terrace' },
+        { time: '14:00', title: 'Panel: Hybrid that works', place: 'Hall B' },
+        { time: '16:30', title: 'Networking drinks', place: 'Terrace' },
+      ],
+      speakers: [
+        { name: 'Priya Raman', role: 'CEO, Northwind Labs' },
+        { name: 'Tomás Ortega', role: 'Head of Research' },
+        { name: 'Grace Okafor', role: 'VP People' },
+      ],
+      dressCode: 'Business casual',
+      notes: 'Bring photo ID for registration.',
+      contactName: 'Events team',
+      contactPhone: '+1 555 555 0100',
+    },
+    default_theme: { primary: '#0d1b3d', accent: '#2f6bff', background: '#eef2fb', highlight: '#19d3a2' },
+  },
+];

@@ -1,0 +1,34 @@
+.wed { background: var(--i-bg); font-size: 18px; line-height: 1.55; }
+.wed-3d { bottom: auto; height: min(100vh, 1000px); }
+.wed-page { position: relative; z-index: 1; padding: clamp(20px, 6cqw, 56px) clamp(16px, 5cqw, 40px) 40px; display: grid; gap: clamp(22px, 5cqw, 40px); }
+.wed-stage { perspective: 1400px; display: grid; justify-items: center; gap: 14px; }
+.wed-card { position: relative; width: min(560px, 100%); background: var(--i-surface); border: 1px solid var(--i-line); border-radius: 8px; padding: 0 clamp(20px, 6cqw, 48px) clamp(28px, 6cqw, 44px); text-align: center; transform-style: preserve-3d; box-shadow: 0 40px 70px -40px color-mix(in srgb, var(--i-ink) 70%, transparent); }
+.wed-card::before { content: ""; position: absolute; inset: 10px; border: 1px solid color-mix(in srgb, var(--i-accent) 55%, transparent); border-radius: 4px; pointer-events: none; }
+.wed-sheen { position: absolute; inset: 0; border-radius: 8px; pointer-events: none; mix-blend-mode: soft-light; }
+.wed-garland { display: block; width: calc(100% + 2 * clamp(20px, 6cqw, 48px)); margin: 0 calc(-1 * clamp(20px, 6cqw, 48px)); height: auto; aspect-ratio: 400 / 170; transform: translateZ(30px); }
+.wed-bloom { animation: wed-pop .8s cubic-bezier(.3, 1.6, .5, 1) both; transform-box: fill-box; }
+@keyframes wed-pop { from { scale: 0; } }
+.wed-photo { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; margin: -40px auto 10px; display: block; border: 3px solid var(--i-surface); box-shadow: 0 0 0 1px var(--i-accent); position: relative; }
+.wed-lead { font-style: italic; color: var(--i-muted); margin: -4px 0 4px; }
+.wed-names { font: 400 clamp(46px, 13cqw, 82px)/1.05 'Great Vibes', cursive; margin: 4px 0 0; transform: translateZ(40px); }
+.wed-amp { display: block; font-size: .55em; color: var(--i-accent); line-height: 1; }
+.wed-full { font: 400 13px 'Jost', sans-serif; color: var(--i-muted); margin: 10px 0 16px; }
+.wed-msg { font-size: 19px; margin: 0 auto 20px; max-width: 30ch; }
+.wed-date { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; max-width: 380px; margin: 0 auto 18px; }
+.wed-date span { font: 400 14px 'Jost', sans-serif; padding: 8px 0; border-block: 1px solid var(--i-accent); }
+.wed-date b { font-size: clamp(44px, 12cqw, 58px); font-weight: 500; line-height: 1; color: var(--i-accent); }
+.wed-date small { display: block; font-size: 16px; color: var(--i-ink); }
+.wed-venue { margin: 0; display: grid; }
+.wed-venue b { font-weight: 600; font-size: 19px; }
+.wed-venue span { color: var(--i-muted); }
+.wed-guest { margin: 18px 0 0; font-style: italic; color: var(--i-accent); }
+.wed-scroll { margin: 0; font: 400 13px 'Jost', sans-serif; color: var(--i-muted); animation: wed-bob 2.4s ease-in-out infinite; }
+@keyframes wed-bob { 50% { translate: 0 5px; } }
+.wed-details { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 1040px; width: 100%; margin: 0 auto; }
+.wed-panel { background: var(--i-surface); border: 1px solid var(--i-line); border-radius: 10px; padding: 22px; display: grid; gap: 16px; align-content: start; }
+.wed-panel h2 { font: 500 28px/1.1 var(--i-display); margin: 0; }
+.wed-rsvp { max-width: 640px; width: 100%; margin: 0 auto; }
+.wed-foot { text-align: center; color: var(--i-muted); font: 400 13px 'Jost', sans-serif; margin: 0; }
+.wed .inv-btn { font-family: 'Jost', sans-serif; }
+@container (max-width: 860px) { .wed-details { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .wed-details > :last-child { grid-column: 1 / -1; } }
+@container (max-width: 560px) { .wed-details { grid-template-columns: minmax(0, 1fr); } }

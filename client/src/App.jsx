@@ -1,0 +1,68 @@
+import { lazy, Suspense } from 'react';
+import { Route, Routes } from 'react-router-dom';
+import { RequireRole } from './auth.jsx';
+import PortalLayout from './components/PortalLayout.jsx';
+import { Toaster } from './components/ui.jsx';
+import Home from './pages/Home.jsx';
+import Login from './pages/Login.jsx';
+import NotFound from './pages/NotFound.jsx';
+
+// Invitation pages and portals are split into separate bundles so guests only download what they need.
+const Invitation = lazy(() => import('./pages/Invitation.jsx'));
+const TemplatePreview = lazy(() => import('./pages/TemplatePreview.jsx'));
+const AdminDashboard = lazy(() => import('./pages/admin/Dashboard.jsx'));
+const Customers = lazy(() => import('./pages/admin/Customers.jsx'));
+const Events = lazy(() => import('./pages/admin/Events.jsx'));
+const EventEditor = lazy(() => import('./pages/admin/EventEditor.jsx'));
+const Templates = lazy(() => import('./pages/admin/Templates.jsx'));
+const Media = lazy(() => import('./pages/admin/Media.jsx'));
+const MyEvents = lazy(() => import('./pages/portal/MyEvents.jsx'));
+const EventInsights = lazy(() => import('./pages/EventInsights.jsx'));
+const Account = lazy(() => import('./pages/Account.jsx'));
+
+const adminNav = [
+  { to: '/admin', label: 'Dashboard', end: true },
+  { to: '/admin/events', label: 'Invitations' },
+  { to: '/admin/customers', label: 'Customers' },
+  { to: '/admin/templates', label: 'Designs' },
+  { to: '/admin/media', label: 'Media' },
+  { to: '/admin/account', label: 'Account' },
+];
+const portalNav = [
+  { to: '/portal', label: 'My invitations', end: true },
+  { to: '/portal/account', label: 'Account' },
+];
+
+export default function App() {
+  return (
+    <Suspense fallback={<div className="page-loading">Loading…</div>}>
+      <Toaster />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/i/:slug" element={<Invitation />} />
+        <Route path="/preview/:key" element={<TemplatePreview />} />
+
+        <Route path="/admin" element={<RequireRole role="admin"><PortalLayout nav={adminNav} title="Admin" /></RequireRole>}>
+          <Route index element={<AdminDashboard />} />
+          <Route path="events" element={<Events />} />
+          <Route path="events/new" element={<EventEditor />} />
+          <Route path="events/:id/edit" element={<EventEditor />} />
+          <Route path="events/:id" element={<EventInsights scope="admin" />} />
+          <Route path="customers" element={<Customers />} />
+          <Route path="templates" element={<Templates />} />
+          <Route path="media" element={<Media />} />
+          <Route path="account" element={<Account />} />
+        </Route>
+
+        <Route path="/portal" element={<RequireRole role="customer"><PortalLayout nav={portalNav} title="My portal" /></RequireRole>}>
+          <Route index element={<MyEvents />} />
+          <Route path="events/:id" element={<EventInsights scope="me" />} />
+          <Route path="account" element={<Account />} />
+        </Route>
+
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
+  );
+}
