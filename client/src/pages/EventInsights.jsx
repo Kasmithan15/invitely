@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api, CATEGORY_LABEL, downloadCsv, formatDate } from '../api.js';
+import PhotoManager from '../components/PhotoManager.jsx';
 import { CopyLink, copyText, toast, useLoad } from '../components/ui.jsx';
 
 const COLORS = { attending: '#1f8a5b', maybe: '#d69e2e', declined: '#c0392b', pending: '#a99fb0' };
@@ -135,6 +136,7 @@ export default function EventInsights({ scope }) {
       <div className="tabs">
         <button className={tab === 'replies' ? 'on' : ''} onClick={() => setTab('replies')}>Replies ({stats.responses})</button>
         <button className={tab === 'guests' ? 'on' : ''} onClick={() => setTab('guests')}>Guest list ({stats.invited})</button>
+        {scope === 'me' && <button className={tab === 'photos' ? 'on' : ''} onClick={() => setTab('photos')}>Photos</button>}
       </div>
 
       {tab === 'replies' && (
@@ -201,6 +203,7 @@ export default function EventInsights({ scope }) {
           </div>
         </>
       )}
+      {tab === 'photos' && scope === 'me' && <PhotoManager base={base} link={event.status === 'draft' ? null : event.link} />}
     </>
   );
 }

@@ -1,7 +1,12 @@
 import express from 'express';
+import multer from 'multer';
+import { logActivity } from '../activity.js';
 import { requireRole } from '../auth.js';
-import { query } from '../db.js';
-import { insightsRouter, publicLink } from '../insights.js';
+import { one, query } from '../db.js';
+import { fieldsOf } from '../details.js';
+import { findEventFor, insightsRouter, publicLink } from '../insights.js';
+import { saveImage } from '../storage.js';
+import { HttpError } from '../util.js';
 
 // Customer portal API. Every query is filtered by the logged-in customer's id.
 const router = express.Router();
@@ -30,6 +35,69 @@ router.get('/activity', async (req, res) => {
     [req.user.id],
   );
   res.json({ activity: rows });
+});
+
+/* ---------- photos: customers add their own pictures (couple, groom, bride, background, album) ---------- */
+
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 8 * 1024 * 1024, files: 1 } });
+
+async function photoContext(user, eventId) {
+  const event = await findEventFor(user, eventId);
+  const t = await one('select field_schema from templates where id = $1', [event.template_id]);
+  const fields = fieldsOf(t.field_schema).filter((f) => f.type === 'image' || f.type === 'images');
+  return { event, fields };
+}
+
+const photoList = (event, fields) => fields.map((f) => ({ key: f.key, label: f.label, type: f.type, value: event.details[f.key] ?? (f.type === 'images' ? [] : '') }));
+
+async function saveDetails(event, details) {
+  await query('update events set details = $1::jsonb, updated_at = now() where id = $2', [JSON.stringify(details), event.id]);
+}
+
+router.get('/events/:id/photos', async (req, res) => {
+  const { event, fields } = await photoContext(req.user, req.params.id);
+  res.json({ photos: photoList(event, fields) });
+});
+
+router.post('/events/:id/photos/:key', upload.single('file'), async (req, res) => {
+  const { event, fields } = await photoContext(req.user, req.params.id);
+  const field = fields.find((f) => f.key === req.params.key);
+  if (!field) throw new HttpError(404, 'This design has no picture called that');
+  if (!req.file) throw new HttpError(400, 'Choose an image to upload');
+  const saved = await saveImage(req.file.buffer);
+  await query(
+    `insert into media (event_id, url, storage_key, file_name, mime_type, size, uploaded_by) values ($1, $2, $3, $4, $5, $6, $7)`,
+    [event.id, saved.url, saved.key, req.file.originalname.slice(0, 200), saved.mime, req.file.size, req.user.id],
+  );
+  const details = { ...event.details };
+  if (field.type === 'images') {
+    const list = Array.isArray(details[field.key]) ? details[field.key] : [];
+    if (list.length >= 24) throw new HttpError(400, 'You can add up to 24 photos');
+    details[field.key] = [...list, saved.url];
+  } else {
+    details[field.key] = saved.url;
+  }
+  await saveDetails(event, details);
+  await logActivity({ actor: req.user, action: 'invitation', eventId: event.id, message: `${req.user.name} uploaded a picture: ${field.label.split(' (')[0].split(',')[0]}` });
+  event.details = details;
+  res.status(201).json({ photos: photoList(event, fields) });
+});
+
+router.delete('/events/:id/photos/:key', async (req, res) => {
+  const { event, fields } = await photoContext(req.user, req.params.id);
+  const field = fields.find((f) => f.key === req.params.key);
+  if (!field) throw new HttpError(404, 'This design has no picture called that');
+  const details = { ...event.details };
+  if (field.type === 'images') {
+    const url = String(req.query.url || '');
+    details[field.key] = (details[field.key] || []).filter((u) => u !== url);
+  } else {
+    details[field.key] = '';
+  }
+  await saveDetails(event, details);
+  await logActivity({ actor: req.user, action: 'invitation', eventId: event.id, message: `${req.user.name} removed a picture: ${field.label.split(' (')[0].split(',')[0]}` });
+  event.details = details;
+  res.json({ photos: photoList(event, fields) });
 });
 
 router.use('/events', insightsRouter());

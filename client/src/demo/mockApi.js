@@ -339,11 +339,27 @@ function admin(db, parts, method, body, query = new URLSearchParams()) {
   fail(404, 'Not found');
 }
 
-function customer(db, parts, method, body) {
+function customer(db, parts, method, body, query = new URLSearchParams()) {
   const user = requireRole(db, 'customer');
   if (parts[0] === 'activity') {
     const mine = new Set(db.events.filter((e) => e.customer_id === user.id).map((e) => e.id));
     return { activity: activityView(db, db.activity.filter((a) => mine.has(a.event_id))).slice(0, 200) };
+  }
+  if (parts[0] === 'events' && parts[2] === 'photos') {
+    const e = findEvent(db, user, parts[1]);
+    const t = db.templates.find((x) => x.id === e.template_id);
+    const fields = fieldsOf(t.field_schema).filter((f) => f.type === 'image' || f.type === 'images');
+    const list = () => ({ photos: fields.map((f) => ({ key: f.key, label: f.label, type: f.type, value: e.details[f.key] ?? (f.type === 'images' ? [] : '') })) });
+    if (!parts[3]) return list();
+    const field = fields.find((f) => f.key === parts[3]);
+    if (!field) fail(404, 'This design has no picture called that');
+    if (method === 'DELETE') {
+      e.details[field.key] = field.type === 'images' ? (e.details[field.key] || []).filter((u) => u !== query.get('url')) : '';
+      log(db, { actor: user, action: 'invitation', eventId: e.id, message: `${user.name} removed a picture: ${field.label.split(' (')[0].split(',')[0]}` });
+      save();
+      return list();
+    }
+    return { __upload: { e, field, list, user } };
   }
   if (parts[0] !== 'events') fail(404, 'Not found');
   if (!parts[1]) {
@@ -449,7 +465,21 @@ export async function handle(method, url, body) {
     return { media: m };
   }
   if (area === 'admin') return admin(db, parts, method, body, u.searchParams);
-  if (area === 'me') return customer(db, parts, method, body);
+  if (area === 'me') {
+    const r = customer(db, parts, method, body, u.searchParams);
+    if (r?.__upload) {
+      const { e, field, list, user } = r.__upload;
+      const file = body.get('file');
+      if (!file) fail(400, 'Choose an image to upload');
+      const dataUrl = await resizeImage(file);
+      db.media.push({ id: uid(), event_id: e.id, url: dataUrl, storage_key: '', file_name: file.name, mime_type: dataUrl.slice(5, dataUrl.indexOf(';')), size: Math.round(dataUrl.length * 0.75), uploaded_by: user.id, created_at: now() });
+      e.details[field.key] = field.type === 'images' ? [...(e.details[field.key] || []), dataUrl] : dataUrl;
+      log(db, { actor: user, action: 'invitation', eventId: e.id, message: `${user.name} uploaded a picture: ${field.label.split(' (')[0].split(',')[0]}` });
+      save();
+      return list();
+    }
+    return r;
+  }
   if (area === 'public') return publicApi(db, parts, method, body, u.searchParams);
   fail(404, 'Not found');
 }

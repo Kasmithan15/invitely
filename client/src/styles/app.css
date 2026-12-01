@@ -234,3 +234,15 @@ legend { font-weight: 600; padding: 0 6px; }
 .feed-dot.maybe { background: var(--warn); }
 .feed-dot.published { background: var(--accent); }
 .feed-dot.draft { background: #6b5bd2; }
+
+/* customer photos */
+.photo-slot { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.photo-slot p { margin: 4px 0 0; }
+.photo-thumbs { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.photo-thumbs figure { margin: 0; display: grid; gap: 6px; justify-items: start; }
+.photo-thumbs img { width: 120px; height: 150px; object-fit: contain; border-radius: 8px; border: 1px solid var(--line); }
+.checker img { background: repeating-conic-gradient(var(--surface-2) 0 25%, var(--surface) 0 50%) 0 0 / 16px 16px; }
+.photo-add { width: 120px; height: 150px; border-radius: 8px; border: 2px dashed var(--line); background: transparent; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+.photo-add:hover { border-color: var(--accent); }
+.photo-add:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 700px) { .photo-slot { grid-template-columns: minmax(0, 1fr); } }

@@ -34,7 +34,7 @@ npm test
 | Role | What they can do |
 |---|---|
 | **Admin** | Everything: customers, invitations, designs, media, every guest on the platform (with login status and reply), and the full activity log (logins, replies, detail changes, edits) filterable by role |
-| **Customer** | Their own invitations, replies, statistics, guest list and CSV; an **Updates** feed of new or changed replies and guest detail changes; their profile |
+| **Customer** | Their own invitations, replies, statistics, guest list and CSV; a **Photos** tab to add their own pictures (couple, groom, bride, background, album) to the invitation; an **Updates** feed of new or changed replies and guest detail changes; their profile |
 | **Guest** | No login. Opens their invitation link and replies. On a personal link (`?g=…`) their name is filled in, and any change to their name, email or phone updates the host's guest list and appears in the customer's Updates and the admin's Activity |
 
 ## What to try

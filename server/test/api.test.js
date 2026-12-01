@@ -231,3 +231,28 @@ describe('guest detail updates and activity', () => {
     expect(guests.body.guests.find((x) => x.id === guestId).name).toBe('Ravi K.');
   });
 });
+
+describe('customers add their own pictures', () => {
+  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAAABJRU5ErkJggg==', 'base64');
+
+  it('lists the picture slots of the design and uploads into one', async () => {
+    const a = await login('a@test.com', 'NewPassword1!');
+    const list = await a.get(`/api/me/events/${ids.event_a}/photos`);
+    expect(list.body.photos.map((p) => p.key)).toContain('photo');
+    const up = await a.post(`/api/me/events/${ids.event_a}/photos/photo`).attach('file', PNG, 'us.png');
+    expect(up.status).toBe(201);
+    const url = up.body.photos.find((p) => p.key === 'photo').value;
+    expect(url).toMatch(/^\/uploads\//);
+    const pub = await request(app).get(`/api/public/invitations/${ids.slug_a}`);
+    expect(pub.body.event.details.photo).toBe(url);
+    await a.delete(`/api/me/events/${ids.event_a}/photos/photo`).expect(200);
+  });
+
+  it('rejects unknown slots, non-images and other customers', async () => {
+    const a = await login('a@test.com', 'NewPassword1!');
+    await a.post(`/api/me/events/${ids.event_a}/photos/date`).attach('file', PNG, 'x.png').expect(404);
+    await a.post(`/api/me/events/${ids.event_a}/photos/photo`).attach('file', Buffer.from('not an image at all'), 'x.png').expect(400);
+    const b = await login('b@test.com', 'Password1!');
+    await b.post(`/api/me/events/${ids.event_a}/photos/photo`).attach('file', PNG, 'x.png').expect(404);
+  });
+});
