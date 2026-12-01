@@ -3,7 +3,7 @@
 .eng-hero { position: relative; z-index: 1; display: grid; justify-items: center; }
 .eng-canvas { position: relative; width: 100%; height: clamp(300px, 70cqw, 470px); cursor: grab; touch-action: pan-y; }
 .eng-canvas:active { cursor: grabbing; }
-.eng-hint { position: absolute; bottom: 8px; left: 50%; translate: -50% 0; font-size: 12px; color: var(--i-muted); }
+.eng-hint { position: absolute; top: 12px; right: 16px; font-size: 12px; color: var(--i-muted); }
 .eng-names { text-align: center; padding: 0 16px; margin-top: 14px; }
 .eng-guest { margin: 0 0 6px; color: var(--i-accent); font-size: 15px; }
 .eng-names h1 { margin: 0; font: 400 clamp(44px, 12cqw, 92px)/1 var(--i-display); letter-spacing: -0.02em; }

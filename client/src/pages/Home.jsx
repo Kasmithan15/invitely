@@ -3,63 +3,77 @@ import { api, CATEGORY_LABEL } from '../api.js';
 import { homeFor, useAuth } from '../auth.jsx';
 import { Logo } from '../components/PortalLayout.jsx';
 import { useLoad } from '../components/ui.jsx';
-import { SWATCH } from '../invitations/registry.js';
 
-const POSITIONS = [
-  { left: '0%', top: '60px', rotate: -10 },
-  { left: '18%', top: '20px', rotate: -4 },
-  { left: '36%', top: '0px', rotate: 2 },
-  { left: '54%', top: '30px', rotate: 7 },
-  { left: '70%', top: '80px', rotate: 12 },
+// Rendered previews of each design live in public/previews/<template key>.jpg
+export const previewSrc = (key) => `${import.meta.env.BASE_URL}previews/${key}.jpg`;
+
+const ORDER = ['wedding', 'engagement', 'birthday', 'anniversary', 'corporate'];
+const FAN = [
+  { x: '-96%', r: -12, z: 1 },
+  { x: '-50%', r: -6, z: 2 },
+  { x: '0%', r: 0, z: 5 },
+  { x: '50%', r: 6, z: 2 },
+  { x: '96%', r: 12, z: 1 },
+];
+
+const STEPS = [
+  ['Admin creates it', 'Pick a design, then fill in names, dates, venue, photos and colours. No code changes.'],
+  ['Share one link', 'One link for everyone, or a personal link per guest with their name already on it.'],
+  ['Guests reply', 'Attending, maybe or can’t make it, with party size and dietary needs. No account needed.'],
+  ['Hosts follow along', 'Customers log in to see the live headcount, charts, updates and a CSV export.'],
 ];
 
 export default function Home() {
   const { user } = useAuth();
   const { data } = useLoad(() => api.get('/public/templates'), []);
-  const templates = data?.templates || [];
+  const templates = (data?.templates || []).slice().sort((a, b) => ORDER.indexOf(a.category) - ORDER.indexOf(b.category));
   const portal = user ? homeFor(user.role) : '/login';
 
   return (
     <div className="landing">
-      <nav className="land-nav">
-        <Link to="/" className="logo" style={{ padding: 0, color: 'inherit' }}><Logo /> Invitely</Link>
-        <Link to={portal} className="btn primary">{user ? 'Open my portal' : 'Log in'}</Link>
-      </nav>
-
-      <section className="land-hero">
-        <div className="stack">
-          <h1>Animated e-invitations, managed in one place.</h1>
-          <p>Weddings, birthdays, engagements, anniversaries and corporate events. Each invitation gets its own link, guests reply in seconds, and hosts see every response live.</p>
-          <div className="row">
-            <Link to={portal} className="btn primary">{user ? 'Go to portal' : 'Log in to start'}</Link>
-            <button type="button" className="btn" onClick={() => document.getElementById('designs')?.scrollIntoView({ behavior: 'smooth' })}>See the designs</button>
+      <header className="land-top">
+        <nav className="land-nav">
+          <Link to="/" className="logo"><Logo /> Invitely</Link>
+          <Link to={portal} className="btn primary">{user ? 'Open my portal' : 'Log in'}</Link>
+        </nav>
+        <section className="land-hero">
+          <div className="land-copy">
+            <h1>Animated e-invitations, managed in one place.</h1>
+            <p>Weddings, birthdays, engagements, anniversaries and corporate events. Each invitation gets its own link, guests reply in seconds, and hosts see every response live.</p>
+            <div className="row">
+              <Link to={portal} className="btn primary">{user ? 'Go to portal' : 'Log in to start'}</Link>
+              <button type="button" className="btn gold" onClick={() => document.getElementById('designs')?.scrollIntoView({ behavior: 'smooth' })}>See the designs</button>
+            </div>
           </div>
-        </div>
-        <div className="hero-stack">
-          {templates.map((t, i) => (
-            <Link
-              key={t.key}
-              to={`/preview/${t.key}`}
-              style={{ ...POSITIONS[i % 5], background: SWATCH[t.category], transform: `rotate(${POSITIONS[i % 5].rotate}deg)` }}
-              onMouseEnter={(e) => { e.currentTarget.style.transform = 'rotate(0deg) translateY(-18px) scale(1.04)'; e.currentTarget.style.zIndex = 9; }}
-              onMouseLeave={(e) => { e.currentTarget.style.transform = `rotate(${POSITIONS[i % 5].rotate}deg)`; e.currentTarget.style.zIndex = ''; }}
-            >
-              <small>{CATEGORY_LABEL[t.category]}</small>
-              <b>{t.name}</b>
-            </Link>
-          ))}
-        </div>
-      </section>
+          <div className="fan" aria-label="Invitation designs">
+            {templates.map((t, i) => {
+              const f = FAN[i % FAN.length];
+              return (
+                <Link key={t.key} to={`/preview/${t.key}`} className="fan-card" style={{ '--x': f.x, '--r': `${f.r}deg`, zIndex: f.z }}>
+                  <img src={previewSrc(t.key)} alt={`${t.name} ${CATEGORY_LABEL[t.category].toLowerCase()} invitation`} />
+                  <span>{CATEGORY_LABEL[t.category]}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      </header>
 
       <section className="land-section" id="designs">
-        <h2>Five designs, ready to reuse</h2>
-        <div className="cards">
+        <div>
+          <h2>Five designs, ready to reuse</h2>
+          <p className="muted">Each design can be used by many customers at once, each with their own names, photos and colours.</p>
+        </div>
+        <div className="design-grid">
           {templates.map((t) => (
-            <article key={t.key} className="tcard">
-              <div className="swatch" style={{ background: SWATCH[t.category] }}><span>{t.name}</span></div>
-              <div className="body">
+            <article key={t.key} className="dcard">
+              <Link to={`/preview/${t.key}`} className="dcard-img" aria-label={`Open the ${t.name} demo`}>
+                <img src={previewSrc(t.key)} alt="" loading="lazy" />
+              </Link>
+              <div className="dcard-body">
                 <span className="badge">{CATEGORY_LABEL[t.category]}</span>
-                <p className="muted" style={{ margin: 0 }}>{t.description}</p>
+                <h3>{t.name}</h3>
+                <p className="muted">{t.description}</p>
                 <Link to={`/preview/${t.key}`} className="btn sm">Open live demo</Link>
               </div>
             </article>
@@ -69,12 +83,11 @@ export default function Home() {
 
       <section className="land-section">
         <h2>How it works</h2>
-        <div className="features">
-          <div><b>1. Admin creates the invitation</b><span className="muted">Pick a design, fill in names, dates, venue and photos. No code changes.</span></div>
-          <div><b>2. Share the unique link</b><span className="muted">One link for everyone, or a personal link per guest with their name on it.</span></div>
-          <div><b>3. Guests reply</b><span className="muted">Attending, maybe or can’t make it, with party size and dietary needs.</span></div>
-          <div><b>4. Hosts track replies</b><span className="muted">Customers log in to see live headcount, charts and a CSV export.</span></div>
-        </div>
+        <ol className="steps">
+          {STEPS.map(([title, text]) => (
+            <li key={title}><b>{title}</b><span className="muted">{text}</span></li>
+          ))}
+        </ol>
       </section>
       <footer className="footer">Invitely · E-Invitation Management System</footer>
     </div>

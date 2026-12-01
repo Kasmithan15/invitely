@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { api, CATEGORY_LABEL } from '../../api.js';
 import { toast, useLoad } from '../../components/ui.jsx';
 import { SWATCH } from '../../invitations/registry.js';
+import { previewSrc } from '../Home.jsx';
 
 export default function Templates() {
   const { data, error, reload } = useLoad(() => api.get('/admin/templates'), []);
@@ -24,7 +25,7 @@ export default function Templates() {
       <div className="cards">
         {(data?.templates || []).map((t) => (
           <article key={t.id} className="tcard" style={{ opacity: t.is_active ? 1 : 0.6 }}>
-            <div className="swatch" style={{ background: SWATCH[t.category] }}><span>{t.name}</span></div>
+            <div className="swatch" style={{ background: SWATCH[t.category], height: 180 }}><img src={previewSrc(t.key)} alt={`${t.name} preview`} /></div>
             <div className="body">
               <div className="spread">
                 <span className="badge">{CATEGORY_LABEL[t.category]}</span>
