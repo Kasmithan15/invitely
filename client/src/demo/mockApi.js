@@ -4,7 +4,7 @@
 // Each visitor gets their own copy of the data; nothing is shared or sent anywhere.
 import { TEMPLATES } from '../../../server/src/templates.js';
 
-const KEY = 'invitely-demo-db-v4';
+const KEY = 'invitely-demo-db-v5';
 const SESSION = 'invitely-demo-session';
 
 class ApiError extends Error {
@@ -50,7 +50,7 @@ function seed() {
     ['Sofia Rossi', null],
   ];
   for (const t of db.templates) {
-    const title = t.key === 'wedding-carnival' ? 'Ishaan & Meera Wedding Carnival' : titles[t.category];
+    const title = { 'wedding-carnival': 'Ishaan & Meera Wedding Carnival', 'wedding-royal': 'Aarav & Diya Royal Wedding' }[t.key] || titles[t.category];
     const ev = { id: uid(), customer_id: customer.id, template_id: t.id, title, slug: slugify(title), details: structuredClone(t.default_details), theme: { ...t.default_theme }, rsvp_deadline: null, status: 'published', created_at: now(), updated_at: now() };
     db.events.push(ev);
     sample.forEach(([name, status, size, dietary, message], i) => {
@@ -99,7 +99,7 @@ function requireRole(db, ...roles) {
   return u;
 }
 const fieldsOf = (schema) => schema.flatMap((g) => g.fields);
-const SAFE_URL = /^(https?:\/\/|\/uploads\/|data:image\/)/i;
+const SAFE_URL = /^(https?:\/\/|\/uploads\/|data:image\/|stock:[a-z0-9-]+$)/i;
 function cleanDetails(schema, details = {}, publish) {
   const out = {};
   for (const f of fieldsOf(schema)) {

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { imageUrl } from '../invitations/shared/index.jsx';
 import MediaPicker from './MediaPicker.jsx';
 
 // Builds the edit form from a template's field_schema, so every design is customised without touching code.
@@ -17,7 +18,7 @@ function Input({ field, value, onChange, eventId }) {
     case 'image':
       return (
         <div className="img-pick">
-          {value && <img src={value} alt="" />}
+          {value && <img src={imageUrl(value)} alt="" />}
           <button type="button" className="btn sm" onClick={() => setPicking(true)}>{value ? 'Change' : 'Choose image'}</button>
           {value && <button type="button" className="btn sm ghost" onClick={() => onChange('')}>Remove</button>}
           {picking && <MediaPicker eventId={eventId} onClose={() => setPicking(false)} onDone={([url]) => { onChange(url); setPicking(false); }} />}
@@ -27,7 +28,7 @@ function Input({ field, value, onChange, eventId }) {
       const list = Array.isArray(value) ? value : [];
       return (
         <div className="img-pick">
-          {list.map((u) => <img key={u} src={u} alt="" />)}
+          {list.map((u) => <img key={u} src={imageUrl(u)} alt="" />)}
           <button type="button" className="btn sm" onClick={() => setPicking(true)}>{list.length ? `Edit photos (${list.length})` : 'Choose photos'}</button>
           {picking && <MediaPicker multiple selected={list} eventId={eventId} onClose={() => setPicking(false)} onDone={(urls) => { onChange(urls); setPicking(false); }} />}
         </div>

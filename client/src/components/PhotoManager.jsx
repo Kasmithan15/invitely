@@ -1,8 +1,11 @@
 import { useRef, useState } from 'react';
 import { api } from '../api.js';
+import { imageUrl } from '../invitations/shared/index.jsx';
 import { toast, useLoad } from './ui.jsx';
 
 const TIPS = {
+  heroPhoto: 'Your best photo together. It appears behind the palace doors and the camera slowly glides towards it.',
+  gallery: 'Add as many photos as you like. They cross-fade one after another.',
   backgroundPhoto: 'A wide landscape photo of the venue or a scene. No people needed.',
   groomPhoto: 'Full-body picture facing right, with the background removed (PNG). He walks in from the left.',
   bridePhoto: 'Full-body picture facing left, with the background removed (PNG). She walks in from the right.',
@@ -43,7 +46,7 @@ function Slot({ base, photo, onChange }) {
       <div className="photo-thumbs">
         {values.map((url) => (
           <figure key={url} className="checker">
-            <img src={url} alt={label} />
+            <img src={imageUrl(url)} alt={label} />
             <button type="button" className="btn sm danger" onClick={() => remove(photo.type === 'images' ? url : '')}>Remove</button>
           </figure>
         ))}

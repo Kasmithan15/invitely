@@ -7,7 +7,7 @@ import { useLoad } from '../components/ui.jsx';
 // Rendered previews of each design live in public/previews/<template key>.jpg
 export const previewSrc = (key) => `${import.meta.env.BASE_URL}previews/${key}.jpg`;
 
-const ORDER = ['wedding-carnival', 'wedding-garland', 'engagement-ring', 'birthday-balloons', 'anniversary-book', 'corporate-pass'];
+const ORDER = ['wedding-royal', 'wedding-carnival', 'wedding-garland', 'engagement-ring', 'birthday-balloons', 'anniversary-book', 'corporate-pass'];
 const FAN = [
   { x: '-96%', r: -12, z: 1 },
   { x: '-50%', r: -6, z: 2 },
@@ -27,7 +27,7 @@ export default function Home() {
   const { user } = useAuth();
   const { data } = useLoad(() => api.get('/public/templates'), []);
   const templates = (data?.templates || []).slice().sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
-  const fan = [templates[1], templates[2], templates[0], templates[3], templates[4]].filter(Boolean);
+  const fan = [templates[1], templates[3], templates[0], templates[2], templates[4]].filter(Boolean);
   const portal = user ? homeFor(user.role) : '/login';
 
   return (

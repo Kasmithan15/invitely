@@ -49,6 +49,7 @@ export async function seed() {
   for (const t of templates) {
     const title = {
       'wedding-carnival': 'Ishaan & Meera Wedding Carnival',
+      'wedding-royal': 'Aarav & Diya Royal Wedding',
       wedding: 'Aria & Samuel Wedding',
       birthday: 'Maya’s 30th Birthday',
       engagement: 'Leah & Omar Engagement',

@@ -2,7 +2,7 @@ import { HttpError } from './util.js';
 
 // Cleans event details against the template's field_schema:
 // unknown keys are dropped, every value is coerced to its field type, and links must be http(s) or our own uploads.
-const SAFE_URL = /^(https?:\/\/|\/uploads\/)[^\s"'<>]*$/i;
+const SAFE_URL = /^((https?:\/\/|\/uploads\/)[^\s"'<>]*|stock:[a-z0-9-]+)$/i;
 
 function clean(field, value) {
   if (value == null || value === '') return field.type === 'list' || field.type === 'images' ? [] : '';

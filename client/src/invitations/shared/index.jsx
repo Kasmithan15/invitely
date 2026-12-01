@@ -6,6 +6,11 @@ import './shared.css';
 /* Building blocks every design uses. Colours come from CSS variables set by each design:
    --i-ink, --i-muted, --i-accent, --i-surface, --i-line, --i-font, --i-display */
 
+// Sample photos ship with the app as "stock:<name>"; everything else is a normal URL
+export function imageUrl(u) {
+  return typeof u === 'string' && u.startsWith('stock:') ? `${import.meta.env.BASE_URL}stock/${u.slice(6)}.jpg` : u;
+}
+
 export function eventDate(details) {
   if (!details?.date) return null;
   const d = new Date(`${details.date}T${details.time || '00:00'}:00`);

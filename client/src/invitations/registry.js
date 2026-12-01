@@ -5,6 +5,7 @@ import { lazy } from 'react';
 export const DESIGNS = {
   'wedding-garland': lazy(() => import('./designs/WeddingGarland.jsx')),
   'wedding-carnival': lazy(() => import('./designs/WeddingCarnival.jsx')),
+  'wedding-royal': lazy(() => import('./designs/WeddingRoyal.jsx')),
   'birthday-balloons': lazy(() => import('./designs/BirthdayBalloons.jsx')),
   'engagement-ring': lazy(() => import('./designs/EngagementRing.jsx')),
   'anniversary-book': lazy(() => import('./designs/AnniversaryBook.jsx')),
