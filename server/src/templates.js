@@ -40,6 +40,7 @@ export const TEMPLATES = [
   {
     key: 'wedding-garland',
     category: 'wedding',
+    active: false, // hidden: one wedding design (Royal Wedding) is shown; admin can switch it back on
     name: 'Floral Garland',
     description: 'A garland of flowers and leaves with a 3D envelope opening. No religious symbols, suits every faith.',
     field_schema: [
@@ -141,6 +142,7 @@ export const TEMPLATES = [
   {
     key: 'wedding-carnival',
     category: 'wedding',
+    active: false, // hidden: one wedding design (Royal Wedding) is shown; admin can switch it back on
     name: 'Wedding Carnival',
     description: 'A pastel garden carnival: curtains part and the illustrated couple walk in hand in hand. Upload your own couple picture to replace the illustration.',
     field_schema: [

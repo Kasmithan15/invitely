@@ -4,7 +4,7 @@
 // Each visitor gets their own copy of the data; nothing is shared or sent anywhere.
 import { TEMPLATES } from '../../../server/src/templates.js';
 
-const KEY = 'invitely-demo-db-v5';
+const KEY = 'invitely-demo-db-v6';
 const SESSION = 'invitely-demo-session';
 
 class ApiError extends Error {
@@ -38,7 +38,7 @@ function seed() {
   db.users.push({ id: uid(), name: 'Site Admin', email: 'admin@example.com', phone: '', password: 'Admin@12345', role: 'admin', created_at: now() });
   const customer = { id: uid(), name: 'Demo Customer', email: 'demo@example.com', phone: '+1 555 555 0101', password: 'Demo@12345', role: 'customer', created_at: now() };
   db.users.push(customer);
-  for (const t of TEMPLATES) db.templates.push({ ...t, id: uid(), is_active: true, created_at: now() });
+  for (const t of TEMPLATES) db.templates.push({ ...t, id: uid(), is_active: t.active !== false, created_at: now() });
   const titles = { wedding: 'Aria & Samuel Wedding', birthday: 'Maya’s 30th Birthday', engagement: 'Leah & Omar Engagement', anniversary: 'Ruth & David 25th Anniversary', corporate: 'Future of Work Summit 2027' };
   const sample = [
     ['Priya Nair', 'attending', 2, 'Vegetarian', 'So happy for you both!'],
@@ -49,7 +49,7 @@ function seed() {
     ['Arjun Patel', 'attending', 2, 'Vegan', ''],
     ['Sofia Rossi', null],
   ];
-  for (const t of db.templates) {
+  for (const t of db.templates.filter((x) => x.is_active)) {
     const title = { 'wedding-carnival': 'Ishaan & Meera Wedding Carnival', 'wedding-royal': 'Aarav & Diya Royal Wedding' }[t.key] || titles[t.category];
     const ev = { id: uid(), customer_id: customer.id, template_id: t.id, title, slug: slugify(title), details: structuredClone(t.default_details), theme: { ...t.default_theme }, rsvp_deadline: null, status: 'published', created_at: now(), updated_at: now() };
     db.events.push(ev);

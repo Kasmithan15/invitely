@@ -9,11 +9,11 @@ export async function seed() {
   // 1. Designs: insert new ones, refresh field lists of existing ones (admin edits to name/active are kept)
   for (const t of TEMPLATES) {
     await query(
-      `insert into templates (key, category, name, description, field_schema, default_details, default_theme)
-       values ($1, $2, $3, $4, $5::jsonb, $6::jsonb, $7::jsonb)
+      `insert into templates (key, category, name, description, field_schema, default_details, default_theme, is_active)
+       values ($1, $2, $3, $4, $5::jsonb, $6::jsonb, $7::jsonb, $8)
        on conflict (key) do update set category = excluded.category, field_schema = excluded.field_schema,
          default_details = excluded.default_details, default_theme = excluded.default_theme`,
-      [t.key, t.category, t.name, t.description, JSON.stringify(t.field_schema), JSON.stringify(t.default_details), JSON.stringify(t.default_theme)],
+      [t.key, t.category, t.name, t.description, JSON.stringify(t.field_schema), JSON.stringify(t.default_details), JSON.stringify(t.default_theme), t.active !== false],
     );
   }
 
@@ -36,7 +36,7 @@ export async function seed() {
     `insert into users (name, email, phone, password_hash, role) values ('Demo Customer', 'demo@example.com', '+1 555 555 0101', $1, 'customer') returning id`,
     [await bcrypt.hash('Demo@12345', 10)],
   );
-  const templates = await query('select * from templates');
+  const templates = await query('select * from templates where is_active');
   const sample = [
     ['Priya Nair', 'attending', 2, 'Vegetarian', 'So happy for you both!'],
     ['Daniel Kim', 'attending', 1, '', ''],

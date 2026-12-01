@@ -9,11 +9,9 @@ import './showcase.css';
 
 // One tab per design. The tab id is the category, plus "carnival" for the second wedding design.
 const TABS = [
-  ['royal', 'wedding-royal', 'Royal Wedding'],
-  ['wedding', 'wedding-garland', 'Wedding'],
-  ['carnival', 'wedding-carnival', 'Wedding Carnival'],
-  ['birthday', 'birthday-balloons', 'Birthday'],
+  ['wedding', 'wedding-royal', 'Wedding'],
   ['engagement', 'engagement-ring', 'Engagement'],
+  ['birthday', 'birthday-balloons', 'Birthday'],
   ['anniversary', 'anniversary-book', 'Anniversary'],
   ['corporate', 'corporate-pass', 'Corporate'],
 ];
@@ -21,7 +19,7 @@ const designs = TABS.map(([id, key, label]) => ({ ...TEMPLATES.find((t) => t.key
 
 const fromHash = () => {
   const h = window.location.hash.slice(1);
-  return TABS.some(([id]) => id === h) ? h : 'royal';
+  return TABS.some(([id]) => id === h) ? h : 'wedding';
 };
 
 function Showcase() {
