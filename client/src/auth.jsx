@@ -4,7 +4,7 @@ import { api } from './api.js';
 
 const AuthContext = createContext(null);
 
-export const homeFor = (role) => ({ admin: '/admin', customer: '/portal', guest: '/guest' })[role] || '/';
+export const homeFor = (role) => ({ admin: '/admin', customer: '/portal' })[role] || '/';
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(undefined); // undefined = still checking

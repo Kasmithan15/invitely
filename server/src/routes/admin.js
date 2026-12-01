@@ -23,7 +23,6 @@ router.get('/stats', async (_req, res) => {
       (select count(*) from rsvps)::int as responses,
       (select coalesce(sum(party_size), 0) from rsvps where status = 'attending')::int as headcount,
       (select count(*) from media)::int as media,
-      (select count(*) from users where role = 'guest')::int as guest_accounts,
       (select count(*) from guests)::int as guests`);
   const byCategory = await query(
     `select t.category, count(e.id)::int as events from templates t
@@ -202,11 +201,10 @@ router.use('/events', insightsRouter());
 router.get('/guests', async (_req, res) => {
   const rows = await query(
     `select g.id, g.name, g.email, g.phone, g.created_at, e.title as event_title, e.id as event_id, c.name as customer_name,
-            u.email as account_email, r.status as rsvp_status, r.party_size, r.updated_at as replied_at
+            r.status as rsvp_status, r.party_size, r.updated_at as replied_at
      from guests g
      join events e on e.id = g.event_id
      join users c on c.id = e.customer_id
-     left join users u on u.id = g.user_id
      left join rsvps r on r.guest_id = g.id
      order by g.created_at desc`,
   );

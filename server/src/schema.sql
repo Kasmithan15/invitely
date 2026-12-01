@@ -80,11 +80,12 @@ create table if not exists rsvps (
 create index if not exists rsvps_event_idx on rsvps(event_id);
 create unique index if not exists rsvps_guest_unique on rsvps(guest_id) where guest_id is not null;
 
--- Guest accounts: guests can log in to manage their details and replies
+-- Only admins and customers log in. Guests use their invitation link (no account).
+-- (Removes the guest accounts an earlier version created.)
+alter table guests drop column if exists user_id;
+delete from users where role not in ('admin', 'customer');
 alter table users drop constraint if exists users_role_check;
-alter table users add constraint users_role_check check (role in ('admin', 'customer', 'guest'));
-alter table guests add column if not exists user_id uuid references users(id) on delete set null;
-create index if not exists guests_user_idx on guests(user_id);
+alter table users add constraint users_role_check check (role in ('admin', 'customer'));
 
 -- Activity log: what happened on the platform, shown to the admin (everything) and to customers (their events)
 create table if not exists activity (

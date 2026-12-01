@@ -4,7 +4,7 @@
 // Each visitor gets their own copy of the data; nothing is shared or sent anywhere.
 import { TEMPLATES } from '../../../server/src/templates.js';
 
-const KEY = 'invitely-demo-db-v2';
+const KEY = 'invitely-demo-db-v3';
 const SESSION = 'invitely-demo-session';
 
 class ApiError extends Error {
@@ -54,13 +54,8 @@ function seed() {
     db.events.push(ev);
     sample.forEach(([name, status, size, dietary, message], i) => {
       const email = `${name.split(' ')[0].toLowerCase()}@example.com`;
-      const g = { id: uid(), event_id: ev.id, name, email, phone: '', invite_token: token(), user_id: null, created_at: now() };
+      const g = { id: uid(), event_id: ev.id, name, email, phone: '', invite_token: token(), created_at: now() };
       db.guests.push(g);
-      if (t.category === 'wedding' && i === 0) {
-        const gu = { id: uid(), name, email: 'priya@example.com', phone: '+1 555 555 0150', password: 'Guest@12345', role: 'guest', created_at: now() };
-        db.users.push(gu);
-        Object.assign(g, { user_id: gu.id, email: 'priya@example.com' });
-      }
       if (status) {
         const at = new Date(Date.now() - (12 - i * 2) * 864e5).toISOString();
         db.activity.push({ id: uid(), actor_id: null, actor_name: name, actor_role: 'guest', action: 'rsvp', event_id: ev.id, message: `${name} replied “${STATUS_TEXT[status]}”${size ? ` (${people(size)})` : ''}`, created_at: at });
@@ -216,7 +211,7 @@ function admin(db, parts, method, body, query = new URLSearchParams()) {
         customers: db.users.filter((u) => u.role === 'customer').length, events: db.events.length,
         published: db.events.filter((e) => e.status === 'published').length, responses: rs.length,
         headcount: rs.filter((r) => r.status === 'attending').reduce((n, r) => n + r.party_size, 0), media: db.media.length,
-        guests: db.guests.length, guest_accounts: db.users.filter((u) => u.role === 'guest').length,
+        guests: db.guests.length,
       },
       byCategory: [...new Set(db.templates.map((t) => t.category))].sort().map((c) => ({ category: c, events: db.events.filter((e) => db.templates.find((t) => t.id === e.template_id)?.category === c).length })),
       recent: [...rs].sort((a, b) => b.updated_at.localeCompare(a.updated_at)).slice(0, 8).map((r) => ({ ...r, event_title: db.events.find((e) => e.id === r.event_id)?.title })),
@@ -228,7 +223,7 @@ function admin(db, parts, method, body, query = new URLSearchParams()) {
       guests: [...db.guests].reverse().map((g) => {
         const e = db.events.find((x) => x.id === g.event_id);
         const r = db.rsvps.find((x) => x.guest_id === g.id);
-        return { ...g, event_title: e?.title, event_id: g.event_id, customer_name: db.users.find((u) => u.id === e?.customer_id)?.name, account_email: db.users.find((u) => u.id === g.user_id)?.email || null, rsvp_status: r?.status || null, party_size: r?.party_size ?? null };
+        return { ...g, event_title: e?.title, event_id: g.event_id, customer_name: db.users.find((u) => u.id === e?.customer_id)?.name, rsvp_status: r?.status || null, party_size: r?.party_size ?? null };
       }),
     };
   }
@@ -371,27 +366,9 @@ function publicApi(db, parts, method, body, query) {
     const r = guest && db.rsvps.find((x) => x.guest_id === guest.id);
     return {
       event: { title: e.title, slug: e.slug, details: e.details, theme: e.theme, rsvp_deadline: e.rsvp_deadline, status: e.status, template_key: t.key, category: t.category, rsvpOpen: open },
-      guest: guest ? { name: guest.name, email: guest.email, phone: guest.phone, hasAccount: Boolean(guest.user_id), linkedToYou: Boolean(guest.user_id && guest.user_id === session.get()) } : null,
+      guest: guest ? { name: guest.name, email: guest.email, phone: guest.phone } : null,
       rsvp: r ? { status: r.status, party_size: r.party_size, dietary: r.dietary, message: r.message } : null,
     };
-  }
-  if (parts[2] === 'account') {
-    const g = db.guests.find((x) => x.event_id === e.id && x.invite_token === body.guestToken);
-    if (!g) fail(404, 'Open your personal invitation link to create an account');
-    if (g.user_id) fail(409, 'This invitation already has a guest account. Please log in.');
-    const em = String(body.email || '').trim().toLowerCase();
-    if (!isEmail(em)) fail(400, 'email: Please enter a valid email');
-    if (String(body.password || '').length < 8) fail(400, 'password: must be at least 8 characters');
-    const taken = db.users.find((u) => u.email === em);
-    if (taken) fail(409, taken.role === 'guest' ? 'You already have a guest account with this email. Log in, then open this link again to add it.' : 'This email is already used by another account');
-    const u2 = { id: uid(), name: g.name, email: em, phone: g.phone || '', password: body.password, role: 'guest', created_at: now() };
-    db.users.push(u2);
-    g.user_id = u2.id;
-    g.email = g.email || em;
-    log(db, { actor: u2, action: 'account', eventId: e.id, message: `${u2.name} created a guest account` });
-    save();
-    session.set(u2.id);
-    return { user: publicUser(u2) };
   }
   if (!open) fail(403, 'Replies for this invitation are closed');
   const name = String(body.name || '').trim();
@@ -401,6 +378,16 @@ function publicApi(db, parts, method, body, query) {
   if (email && !isEmail(email)) fail(400, 'email: Please enter a valid email');
   if (body.website) fail(400, 'Spam check failed');
   const g = body.guestToken ? db.guests.find((x) => x.event_id === e.id && x.invite_token === body.guestToken) : null;
+  if (g) {
+    const changed = [];
+    if (name !== g.name) changed.push(`name to ${name}`);
+    if (email && email !== (g.email || '').toLowerCase()) changed.push(`email to ${email}`);
+    if (body.phone && body.phone !== g.phone) changed.push(`phone to ${body.phone}`);
+    if (changed.length) {
+      log(db, { name, role: 'guest', action: 'profile', eventId: e.id, message: `${g.name} updated their details: ${changed.join(', ')}` });
+      Object.assign(g, { name, email: email || g.email, phone: body.phone || g.phone });
+    }
+  }
   let r = g ? db.rsvps.find((x) => x.guest_id === g.id) : email ? db.rsvps.find((x) => x.event_id === e.id && !x.guest_id && (x.email || '').toLowerCase() === email) : null;
   const values = { name, email: email || null, phone: body.phone || null, status: body.status, party_size: body.status === 'declined' ? 0 : Math.min(20, Math.max(1, Number(body.partySize) || 1)), dietary: body.dietary || null, message: body.message || null, updated_at: now() };
   const updated = Boolean(r);
@@ -409,49 +396,6 @@ function publicApi(db, parts, method, body, query) {
   log(db, { name, role: 'guest', action: 'rsvp', eventId: e.id, message: `${name} ${updated ? 'changed their reply to' : 'replied'} “${STATUS_TEXT[values.status]}”${values.party_size ? ` (${people(values.party_size)})` : ''}` });
   save();
   return { ok: true, updated, rsvp: { status: r.status, party_size: r.party_size } };
-}
-
-function guestApi(db, parts, method, body) {
-  const user = requireRole(db, 'guest');
-  const isOpen = (e) => e.status !== 'closed' && !(e.rsvp_deadline && today() > e.rsvp_deadline);
-  if (parts[0] === 'invitations' && !parts[1]) {
-    return {
-      invitations: db.guests.filter((g) => g.user_id === user.id).map((g) => {
-        const e = db.events.find((x) => x.id === g.event_id);
-        if (!e || e.status === 'draft') return null;
-        const t = db.templates.find((x) => x.id === e.template_id);
-        const r = db.rsvps.find((x) => x.guest_id === g.id);
-        return { guest_id: g.id, guest_name: g.name, title: e.title, slug: e.slug, status: e.status, details: e.details, rsvp_deadline: e.rsvp_deadline, category: t.category, template_key: t.key, host_name: db.users.find((u) => u.id === e.customer_id)?.name, rsvp_status: r?.status || null, party_size: r?.party_size ?? null, dietary: r?.dietary, message: r?.message, replied_at: r?.updated_at, rsvpOpen: isOpen(e), link: linkFor(e.slug, g.invite_token) };
-      }).filter(Boolean),
-    };
-  }
-  if (parts[0] === 'invitations' && parts[2] === 'rsvp') {
-    const g = db.guests.find((x) => x.id === parts[1] && x.user_id === user.id);
-    const e = g && db.events.find((x) => x.id === g.event_id && x.status !== 'draft');
-    if (!e) fail(404, 'Invitation not found');
-    if (!isOpen(e)) fail(403, 'Replies for this invitation are closed');
-    if (!['attending', 'declined', 'maybe'].includes(body.status)) fail(400, 'status: Invalid option');
-    const size = body.status === 'declined' ? 0 : Math.min(20, Math.max(1, Number(body.partySize) || 1));
-    let r = db.rsvps.find((x) => x.guest_id === g.id);
-    const existed = Boolean(r);
-    const values = { name: user.name, email: user.email, phone: user.phone || null, status: body.status, party_size: size, dietary: body.dietary || null, message: body.message || null, updated_at: now() };
-    if (r) Object.assign(r, values);
-    else { r = { id: uid(), event_id: e.id, guest_id: g.id, created_at: now(), ...values }; db.rsvps.push(r); }
-    log(db, { actor: user, action: 'rsvp', eventId: e.id, message: `${user.name} ${existed ? 'changed their reply to' : 'replied'} “${STATUS_TEXT[body.status]}”${size ? ` (${people(size)})` : ''}` });
-    save();
-    return { ok: true };
-  }
-  if (parts[0] === 'claim') {
-    const g = db.guests.find((x) => x.invite_token === body.token);
-    if (!g) fail(404, 'Invitation not found');
-    if (g.user_id && g.user_id !== user.id) fail(409, 'This invitation is already linked to another account');
-    g.user_id = user.id;
-    g.email = g.email || user.email;
-    log(db, { actor: user, action: 'account', eventId: g.event_id, message: `${user.name} added this invitation to their guest account` });
-    save();
-    return { ok: true };
-  }
-  fail(404, 'Not found');
 }
 
 export async function handle(method, url, body) {
@@ -473,26 +417,17 @@ export async function handle(method, url, body) {
       return { user: publicUser(user) };
     }
     if (parts[0] === 'profile') {
-      const user = requireRole(db, 'admin', 'customer', 'guest');
+      const user = requireRole(db, 'admin', 'customer');
       const name = String(body.name || '').trim();
       if (!name) fail(400, 'name: Please enter your name');
       user.name = name;
       user.phone = body.phone || '';
-      if (user.role === 'guest') {
-        db.guests.filter((g) => g.user_id === user.id).forEach((g) => {
-          g.name = name;
-          g.phone = user.phone;
-          db.rsvps.filter((r) => r.guest_id === g.id).forEach((r) => { r.name = name; r.phone = user.phone; });
-          log(db, { actor: user, action: 'profile', eventId: g.event_id, message: `${name} updated their details${user.phone ? ` (phone ${user.phone})` : ''}` });
-        });
-      } else {
         log(db, { actor: user, action: 'profile', message: `${name} updated their profile` });
-      }
       save();
       return { user: publicUser(user) };
     }
     if (parts[0] === 'password') {
-      const user = requireRole(db, 'admin', 'customer', 'guest');
+      const user = requireRole(db, 'admin', 'customer');
       if (user.password !== body.currentPassword) fail(400, 'Current password is incorrect');
       if (String(body.newPassword || '').length < 8) fail(400, 'newPassword: must be at least 8 characters');
       user.password = body.newPassword;
@@ -512,7 +447,6 @@ export async function handle(method, url, body) {
   }
   if (area === 'admin') return admin(db, parts, method, body, u.searchParams);
   if (area === 'me') return customer(db, parts, method, body);
-  if (area === 'guest') return guestApi(db, parts, method, body);
   if (area === 'public') return publicApi(db, parts, method, body, u.searchParams);
   fail(404, 'Not found');
 }

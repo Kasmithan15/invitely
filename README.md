@@ -20,7 +20,6 @@ On first start it creates:
 |---|---|---|
 | Admin | admin@example.com | Admin@12345 |
 | Demo customer | demo@example.com | Demo@12345 |
-| Demo guest | priya@example.com | Guest@12345 |
 
 It also creates five published sample invitations (one per design) with sample replies. To start from an empty database, stop the server and delete `server/.data`.
 
@@ -36,7 +35,7 @@ npm test
 |---|---|
 | **Admin** | Everything: customers, invitations, designs, media, every guest on the platform (with login status and reply), and the full activity log (logins, replies, detail changes, edits) filterable by role |
 | **Customer** | Their own invitations, replies, statistics, guest list and CSV; an **Updates** feed of new or changed replies and guest detail changes; their profile |
-| **Guest** | Creates a login from their personal invitation link (the link proves who they are), then sees all their invitations, changes their reply, and updates their name and phone, which flow straight to the host |
+| **Guest** | No login. Opens their invitation link and replies. On a personal link (`?g=…`) their name is filled in, and any change to their name, email or phone updates the host's guest list and appears in the customer's Updates and the admin's Activity |
 
 ## What to try
 

@@ -196,43 +196,28 @@ describe('customer portal isolation and statistics', () => {
   });
 });
 
-describe('guest accounts, profiles and activity', () => {
+describe('guest detail updates and activity', () => {
   let token;
   let guestId;
 
-  it('lets a guest create an account only from their personal link', async () => {
+  it('lets a guest update their details from their personal link, without logging in', async () => {
     const a = await login('a@test.com', 'NewPassword1!');
-    const g = await a.post(`/api/me/events/${ids.event_a}/guests`).send({ name: 'Ravi Kumar' });
+    const g = await a.post(`/api/me/events/${ids.event_a}/guests`).send({ name: 'Ravi Kumar', email: 'ravi@x.com' });
     token = new URL(g.body.guest.link).searchParams.get('g');
     guestId = g.body.guest.id;
-    const url = `/api/public/invitations/${ids.slug_a}/account`;
-    await request(app).post(url).send({ guestToken: 'wrong-token', email: 'ravi@x.com', password: 'Password1!' }).expect(404);
-    await request(app).post(url).send({ guestToken: token, email: 'a@test.com', password: 'Password1!' }).expect(409);
-    const res = await request(app).post(url).send({ guestToken: token, email: 'ravi@x.com', password: 'Password1!' });
-    expect(res.status).toBe(201);
-    expect(res.body.user.role).toBe('guest');
-    await request(app).post(url).send({ guestToken: token, email: 'other@x.com', password: 'Password1!' }).expect(409);
-  });
-
-  it('shows the guest only their own invitations and lets them reply', async () => {
-    const g = await login('ravi@x.com', 'Password1!');
-    const list = await g.get('/api/guest/invitations');
-    expect(list.body.invitations.map((i) => i.guest_id)).toEqual([guestId]);
-    await g.put(`/api/guest/invitations/${list.body.invitations[0].guest_id}/rsvp`).send({ status: 'attending', partySize: 4 }).expect(200);
-    await g.put(`/api/guest/invitations/${ids.a}/rsvp`).send({ status: 'attending' }).expect(404);
-    expect((await g.get('/api/admin/customers')).status).toBe(403);
-    expect((await g.get('/api/me/events')).status).toBe(403);
-  });
-
-  it('flows guest profile changes to the host', async () => {
-    const g = await login('ravi@x.com', 'Password1!');
-    const res = await g.patch('/api/auth/profile').send({ name: 'Ravi K.', phone: '+91 98765 43210' });
-    expect(res.status).toBe(200);
-    const a = await login('a@test.com', 'NewPassword1!');
+    await request(app).post(`/api/public/invitations/${ids.slug_a}/rsvp`)
+      .send({ name: 'Ravi K.', email: 'ravi@x.com', phone: '+91 98765 43210', status: 'attending', partySize: 4, guestToken: token }).expect(201);
     const guests = await a.get(`/api/me/events/${ids.event_a}/guests`);
     expect(guests.body.guests.find((x) => x.id === guestId)).toMatchObject({ name: 'Ravi K.', phone: '+91 98765 43210', rsvp_status: 'attending' });
     const feed = await a.get('/api/me/activity');
-    expect(feed.body.activity.map((x) => x.message).join('\n')).toMatch(/Ravi K\. updated their details/);
+    const text = feed.body.activity.map((x) => x.message).join('\n');
+    expect(text).toMatch(/Ravi Kumar updated their details: name to Ravi K\., phone to \+91 98765 43210/);
+    expect(text).toMatch(/Ravi K\. replied “attending” \(4 people\)/);
+  });
+
+  it('has no guest logins: only admins and customers can sign in', async () => {
+    expect((await request(app).post('/api/public/invitations/x/account').send({})).status).toBe(404);
+    expect((await request(app).get('/api/guest/invitations')).status).toBe(404);
   });
 
   it('keeps each customer’s updates private and shows the admin everything', async () => {
@@ -241,7 +226,8 @@ describe('guest accounts, profiles and activity', () => {
     expect(feed.body.activity.some((x) => x.event_id === ids.event_a)).toBe(false);
     const all = await admin.get('/api/admin/activity');
     expect(all.body.activity.some((x) => /Ravi/.test(x.message))).toBe(true);
+    expect(all.body.activity.some((x) => /logged in \(customer\)/.test(x.message))).toBe(true);
     const guests = await admin.get('/api/admin/guests');
-    expect(guests.body.guests.find((x) => x.id === guestId).account_email).toBe('ravi@x.com');
+    expect(guests.body.guests.find((x) => x.id === guestId).name).toBe('Ravi K.');
   });
 });

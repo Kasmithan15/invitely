@@ -52,7 +52,7 @@ export default function Login() {
         <form onSubmit={submit}>
           <div>
             <h2>Log in</h2>
-            <p className="muted">Admins, customers and guests all log in here with their email.</p>
+            <p className="muted">Admins and customers log in here with their email. Guests don’t need an account: they reply from their invitation link.</p>
           </div>
           <label className="field">Email<input id="email" type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
           <label className="field">Password<input id="password" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
@@ -62,11 +62,9 @@ export default function Login() {
             <div className="demo-creds">
               {IS_DEMO ? 'Demo accounts (tap to fill in):' : 'Demo accounts (local development only):'}<br />
               Admin: <button type="button" onClick={() => fill('admin@example.com', 'Admin@12345')}>admin@example.com / Admin@12345</button><br />
-              Customer: <button type="button" onClick={() => fill('demo@example.com', 'Demo@12345')}>demo@example.com / Demo@12345</button><br />
-              Guest: <button type="button" onClick={() => fill('priya@example.com', 'Guest@12345')}>priya@example.com / Guest@12345</button>
+              Customer: <button type="button" onClick={() => fill('demo@example.com', 'Demo@12345')}>demo@example.com / Demo@12345</button>
             </div>
           )}
-          <p className="small muted" style={{ margin: 0 }}>New guest? Open the personal invitation link you were sent and choose “Create my guest account”.</p>
         </form>
       </section>
     </div>

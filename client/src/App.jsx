@@ -22,7 +22,6 @@ const Account = lazy(() => import('./pages/Account.jsx'));
 const Updates = lazy(() => import('./pages/portal/Updates.jsx'));
 const AdminGuests = lazy(() => import('./pages/admin/Guests.jsx'));
 const AdminActivity = lazy(() => import('./pages/admin/Activity.jsx'));
-const GuestInvitations = lazy(() => import('./pages/guest/GuestInvitations.jsx'));
 
 const adminNav = [
   { to: '/admin', label: 'Dashboard', end: true },
@@ -38,10 +37,6 @@ const portalNav = [
   { to: '/portal', label: 'My invitations', end: true },
   { to: '/portal/updates', label: 'Updates' },
   { to: '/portal/account', label: 'Profile' },
-];
-const guestNav = [
-  { to: '/guest', label: 'My invitations', end: true },
-  { to: '/guest/account', label: 'My details' },
 ];
 
 export default function App() {
@@ -72,11 +67,6 @@ export default function App() {
           <Route index element={<MyEvents />} />
           <Route path="events/:id" element={<EventInsights scope="me" />} />
           <Route path="updates" element={<Updates />} />
-          <Route path="account" element={<Account />} />
-        </Route>
-
-        <Route path="/guest" element={<RequireRole role="guest"><PortalLayout nav={guestNav} title="Guest" /></RequireRole>}>
-          <Route index element={<GuestInvitations />} />
           <Route path="account" element={<Account />} />
         </Route>
 

@@ -65,14 +65,6 @@ export async function seed() {
         `insert into guests (event_id, name, email, invite_token) values ($1, $2, $3, $4) returning id`,
         [event.id, name, email, randomToken(9)],
       );
-      if (t.category === 'wedding' && i === 0) {
-        // Demo guest account: Priya can log in to see and update her invitation
-        const gu = await one(
-          `insert into users (name, email, phone, password_hash, role) values ($1, 'priya@example.com', '+1 555 555 0150', $2, 'guest') returning id`,
-          [name, await bcrypt.hash('Guest@12345', 10)],
-        );
-        await query('update guests set user_id = $1, email = $2 where id = $3', [gu.id, 'priya@example.com', guest.id]);
-      }
       if (i < 6) {
         await query(
           `insert into activity (actor_name, actor_role, action, event_id, message, created_at)
@@ -87,5 +79,5 @@ export async function seed() {
       }
     }
   }
-  console.log('Created demo customer demo@example.com (5 invitations) and demo guest priya@example.com');
+  console.log('Created demo customer demo@example.com with 5 sample invitations');
 }

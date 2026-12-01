@@ -200,11 +200,3 @@ legend { font-weight: 600; padding: 0 6px; }
 .feed-dot.maybe { background: var(--warn); }
 .feed-dot.published { background: var(--accent); }
 .feed-dot.draft { background: #6b5bd2; }
-
-/* guest account bar on invitation links */
-.gbar { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 45; width: min(560px, calc(100% - 24px)); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px 10px 16px; background: #2d1b36; color: #f7eff9; border-radius: 14px; box-shadow: 0 20px 40px -16px rgba(0,0,0,.5); font: 14px/1.4 Inter, system-ui, sans-serif; }
-.gbar > span { flex: 1 1 200px; }
-.gbar .btn.ghost { color: #f7eff9; }
-.gbar-form { display: grid; gap: 8px; width: 100%; }
-.gbar-form input { background: #fff; color: #1f1726; }
-.gbar .error { color: #ffb4a8; }

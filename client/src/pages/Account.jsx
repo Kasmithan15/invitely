@@ -3,7 +3,7 @@ import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { toast } from '../components/ui.jsx';
 
-const ROLE_LABEL = { admin: 'Administrator', customer: 'Customer', guest: 'Guest' };
+const ROLE_LABEL = { admin: 'Administrator', customer: 'Customer' };
 
 // Profile page for every role: update name and phone, change password
 export default function Account() {
@@ -19,7 +19,7 @@ export default function Account() {
     try {
       const res = await api.patch('/auth/profile', profile);
       setUser(res.user);
-      toast(user.role === 'guest' ? 'Details saved. Your hosts can see them now.' : 'Profile saved');
+      toast('Profile saved');
     } catch (err) {
       setProfileError(err.message);
     }
@@ -42,14 +42,13 @@ export default function Account() {
     <>
       <div className="page-head">
         <div>
-          <h1>{user.role === 'guest' ? 'My details' : 'Profile'}</h1>
+          <h1>Profile</h1>
           <p>{ROLE_LABEL[user.role]} · logged in as {user.email}</p>
         </div>
       </div>
       <div className="grid2" style={{ alignItems: 'start', maxWidth: 940 }}>
         <form className="card stack" onSubmit={saveProfile}>
           <h2>Your details</h2>
-          {user.role === 'guest' && <p className="small muted" style={{ margin: 0 }}>Changes are shared with the hosts of every invitation on your account.</p>}
           <label className="field">Full name<input id="p-name" required value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} autoComplete="name" /></label>
           <label className="field">Phone<input id="p-phone" value={profile.phone} onChange={(e) => setProfile({ ...profile, phone: e.target.value })} autoComplete="tel" /></label>
           <label className="field">Email (used to log in)<input value={user.email} disabled /></label>

@@ -25,7 +25,7 @@ export default function Dashboard() {
         <div className="stat"><b>{counts.responses}</b><span>replies received</span></div>
         <div className="stat"><b>{counts.published}<small className="muted" style={{ fontSize: 16 }}> / {counts.events}</small></b><span>invitations live</span></div>
         <div className="stat"><b>{counts.customers}</b><span>customers</span></div>
-        <div className="stat"><b>{counts.guests}</b><span>guests invited ({counts.guest_accounts} with accounts)</span></div>
+        <div className="stat"><b>{counts.guests}</b><span>guests invited</span></div>
         <div className="stat"><b>{counts.media}</b><span>images in library</span></div>
       </div>
 
