@@ -74,3 +74,18 @@
 @media (prefers-reduced-motion: reduce) {
   .cv-wheel, .cv-twinkle, .cv-lantern, .cv-bob, .cv-leg, .cv-skirt, .cv-bodybob { animation: none !important; }
 }
+
+/* real pictures: background photo with a slow zoom, cut-out groom and bride who walk in */
+.cv-kenburns { transform-box: view-box; transform-origin: 50% 60%; animation: cv-zoom 24s ease-in-out infinite alternate; }
+@keyframes cv-zoom { to { transform: scale(1.08); } }
+.cv-pair { position: absolute; inset: 0; pointer-events: none; }
+.cv-person { position: absolute; bottom: 3%; height: 76%; display: flex; align-items: flex-end; }
+.cv-person.groom { right: 49%; }
+.cv-person.bride { left: 49%; }
+.cv-person img { height: 100%; width: auto; max-width: 42cqw; object-fit: contain; object-position: bottom; filter: drop-shadow(0 16px 14px rgba(40, 20, 20, .3)); }
+.cv-stepping { animation: cv-bodybob .45s ease-in-out infinite alternate; }
+@container (max-width: 600px) {
+  .cv-person { bottom: auto; top: 70px; height: 390px; }
+  .cv-person img { max-width: 50cqw; }
+}
+@media (prefers-reduced-motion: reduce) { .cv-kenburns, .cv-stepping { animation: none !important; } }

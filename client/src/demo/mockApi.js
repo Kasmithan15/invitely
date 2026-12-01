@@ -153,12 +153,14 @@ async function resizeImage(file) {
   if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) fail(400, 'Only JPEG, PNG, GIF or WebP images can be uploaded');
   if (file.size > 5 * 1024 * 1024) fail(400, 'Images must be 5 MB or smaller');
   const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 1000 / Math.max(bitmap.width, bitmap.height));
+  const keepAlpha = file.type !== 'image/jpeg';
+  const scale = Math.min(1, (keepAlpha ? 900 : 1200) / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
   canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL('image/jpeg', 0.82);
+  // WebP keeps transparent backgrounds (browsers without WebP encoding fall back to PNG)
+  return keepAlpha ? canvas.toDataURL('image/webp', 0.85) : canvas.toDataURL('image/jpeg', 0.82);
 }
 
 /* ---------- endpoints ---------- */
@@ -441,7 +443,7 @@ export async function handle(method, url, body) {
     const file = body.get('file');
     if (!file) fail(400, 'Choose an image to upload');
     const url2 = await resizeImage(file);
-    const m = { id: uid(), event_id: body.get('eventId') || null, url: url2, storage_key: '', file_name: file.name, mime_type: 'image/jpeg', size: Math.round(url2.length * 0.75), uploaded_by: currentUser(db).id, created_at: now() };
+    const m = { id: uid(), event_id: body.get('eventId') || null, url: url2, storage_key: '', file_name: file.name, mime_type: url2.slice(5, url2.indexOf(';')), size: Math.round(url2.length * 0.75), uploaded_by: currentUser(db).id, created_at: now() };
     db.media.push(m);
     save();
     return { media: m };

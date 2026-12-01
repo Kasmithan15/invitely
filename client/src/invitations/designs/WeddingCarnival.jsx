@@ -174,7 +174,7 @@ function Lantern({ x, len, delay }) {
   );
 }
 
-function Scene({ theme, stage, couplePhoto, reduce }) {
+function Scene({ theme, stage, photoCouple, bgPhoto, reduce }) {
   const walking = stage === 'walk';
   const walked = stage === 'walk' || stage === 'done';
   const fairy = useMemo(() => {
@@ -199,11 +199,22 @@ function Scene({ theme, stage, couplePhoto, reduce }) {
           <stop offset=".45" stopColor="#000" stopOpacity="0" />
           <stop offset="1" stopColor="#000" stopOpacity=".1" />
         </linearGradient>
+        <radialGradient id="cv-vignette" cx=".5" cy=".45" r=".75">
+          <stop offset=".55" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#2a1520" stopOpacity=".35" />
+        </radialGradient>
         <radialGradient id="cv-glow">
           <stop offset="0" stopColor="#ffd98a" stopOpacity=".75" />
           <stop offset="1" stopColor="#ffd98a" stopOpacity="0" />
         </radialGradient>
       </defs>
+      {bgPhoto ? (
+        <g className="cv-kenburns">
+          <image href={bgPhoto} x="0" y="0" width="1000" height="700" preserveAspectRatio="xMidYMid slice" />
+          <rect width="1000" height="700" fill="url(#cv-vignette)" />
+        </g>
+      ) : (
+      <>
       <rect width="1000" height="700" fill="url(#cv-sky)" />
       {/* Ferris wheel, slowly turning */}
       <g transform="translate(500 210)" opacity=".55">
@@ -258,8 +269,11 @@ function Scene({ theme, stage, couplePhoto, reduce }) {
       </g>
       <Pampas x={70} y={600} s={1.25} />
       <Pampas x={930} y={610} s={1.1} flip={-1} />
+      </>
+      )}
+      {bgPhoto && fairy.map(([fx, fy, fr, d], i) => <circle key={`p${i}`} className="cv-twinkle" style={{ animationDelay: `${d}s` }} cx={fx} cy={fy * 0.7} r={fr} fill="#fff6d8" opacity=".9" />)}
       {/* the couple walk in from either side and meet in the middle */}
-      {!couplePhoto && (
+      {!photoCouple && (
         <g transform="translate(545 250)">
           <motion.g initial={{ x: -620 }} animate={{ x: walked ? 0 : -620 }} transition={walkT}>
             <g className={walking ? 'cv-bodybob' : ''}><g transform="translate(-200 0)"><Groom walking={walking} /></g></g>
@@ -304,8 +318,23 @@ export default function WeddingCarnival({ invitation, onRsvp, preview, intro = t
   return (
     <div className="inv cv" style={vars}>
       <section className="cv-stage">
-        <Scene theme={th} stage={stage} couplePhoto={d.couplePhoto} reduce={reduce} />
-        {d.couplePhoto && (
+        <Scene theme={th} stage={stage} photoCouple={Boolean(d.couplePhoto || (d.groomPhoto && d.bridePhoto))} bgPhoto={d.backgroundPhoto} reduce={reduce} />
+        {d.groomPhoto && d.bridePhoto && (
+          <div className="cv-pair">
+            {[['groom', d.groomPhoto, -1, d.partner1], ['bride', d.bridePhoto, 1, d.partner2]].map(([who, src, side, name]) => (
+              <motion.div
+                key={who}
+                className={`cv-person ${who}`}
+                initial={{ x: `${side * 110}cqw` }}
+                animate={{ x: stage === 'closed' ? `${side * 110}cqw` : '0cqw' }}
+                transition={{ duration: reduce ? 0 : 2.6, ease: [0.3, 0.1, 0.3, 1] }}
+              >
+                <img className={stage === 'walk' ? 'cv-stepping' : ''} src={src} alt={name} />
+              </motion.div>
+            ))}
+          </div>
+        )}
+        {d.couplePhoto && !(d.groomPhoto && d.bridePhoto) && (
           <motion.img
             className="cv-photo"
             src={d.couplePhoto}
