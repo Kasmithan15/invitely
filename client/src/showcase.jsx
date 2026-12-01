@@ -7,13 +7,20 @@ import { TEMPLATES } from '../../server/src/templates.js';
 import InvitationView from './invitations/InvitationView.jsx';
 import './showcase.css';
 
-const LABEL = { wedding: 'Wedding', birthday: 'Birthday', engagement: 'Engagement', anniversary: 'Anniversary', corporate: 'Corporate' };
-const ORDER = ['wedding', 'birthday', 'engagement', 'anniversary', 'corporate'];
-const designs = ORDER.map((c) => TEMPLATES.find((t) => t.category === c));
+// One tab per design. The tab id is the category, plus "carnival" for the second wedding design.
+const TABS = [
+  ['wedding', 'wedding-garland', 'Wedding'],
+  ['carnival', 'wedding-carnival', 'Wedding Carnival'],
+  ['birthday', 'birthday-balloons', 'Birthday'],
+  ['engagement', 'engagement-ring', 'Engagement'],
+  ['anniversary', 'anniversary-book', 'Anniversary'],
+  ['corporate', 'corporate-pass', 'Corporate'],
+];
+const designs = TABS.map(([id, key, label]) => ({ ...TEMPLATES.find((t) => t.key === key), tab: id, label }));
 
 const fromHash = () => {
   const h = window.location.hash.slice(1);
-  return ORDER.includes(h) ? h : 'wedding';
+  return TABS.some(([id]) => id === h) ? h : 'wedding';
 };
 
 function Showcase() {
@@ -24,7 +31,7 @@ function Showcase() {
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
-  const t = designs.find((d) => d.category === cat);
+  const t = designs.find((d) => d.tab === cat);
   const invitation = {
     event: { title: t.name, slug: `demo-${t.key}`, template_key: t.key, category: t.category, details: t.default_details, theme: t.default_theme, rsvp_deadline: null, rsvpOpen: true },
     guest: null,
@@ -36,8 +43,8 @@ function Showcase() {
         <b className="sc-name"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f0708f" /><path d="M6 11h20v13H6z" fill="#fff" /><path d="M6 11l10 8 10-8" fill="none" stroke="#2d1b36" strokeWidth="2.2" strokeLinejoin="round" /></svg>Invitely designs</b>
         <nav className="sc-tabs" aria-label="Invitation designs">
           {designs.map((d) => (
-            <a key={d.key} href={`#${d.category}`} className={d.category === cat ? 'on' : ''} aria-current={d.category === cat ? 'page' : undefined}>
-              {LABEL[d.category]}
+            <a key={d.key} href={`#${d.tab}`} className={d.tab === cat ? 'on' : ''} aria-current={d.tab === cat ? 'page' : undefined}>
+              {d.label}
             </a>
           ))}
         </nav>

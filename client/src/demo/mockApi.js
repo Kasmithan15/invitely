@@ -4,7 +4,7 @@
 // Each visitor gets their own copy of the data; nothing is shared or sent anywhere.
 import { TEMPLATES } from '../../../server/src/templates.js';
 
-const KEY = 'invitely-demo-db-v3';
+const KEY = 'invitely-demo-db-v4';
 const SESSION = 'invitely-demo-session';
 
 class ApiError extends Error {
@@ -50,7 +50,8 @@ function seed() {
     ['Sofia Rossi', null],
   ];
   for (const t of db.templates) {
-    const ev = { id: uid(), customer_id: customer.id, template_id: t.id, title: titles[t.category], slug: slugify(titles[t.category]), details: structuredClone(t.default_details), theme: { ...t.default_theme }, rsvp_deadline: null, status: 'published', created_at: now(), updated_at: now() };
+    const title = t.key === 'wedding-carnival' ? 'Ishaan & Meera Wedding Carnival' : titles[t.category];
+    const ev = { id: uid(), customer_id: customer.id, template_id: t.id, title, slug: slugify(title), details: structuredClone(t.default_details), theme: { ...t.default_theme }, rsvp_deadline: null, status: 'published', created_at: now(), updated_at: now() };
     db.events.push(ev);
     sample.forEach(([name, status, size, dietary, message], i) => {
       const email = `${name.split(' ')[0].toLowerCase()}@example.com`;

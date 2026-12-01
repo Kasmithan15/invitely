@@ -53,12 +53,12 @@ describe('authentication', () => {
 });
 
 describe('admin manages customers, designs and events', () => {
-  it('lists the five seeded designs', async () => {
+  it('lists the six seeded designs', async () => {
     const res = await admin.get('/api/admin/templates');
     expect(res.status).toBe(200);
     const categories = res.body.templates.map((t) => t.category).sort();
-    expect(categories).toEqual(['anniversary', 'birthday', 'corporate', 'engagement', 'wedding']);
-    ids.wedding = res.body.templates.find((t) => t.category === 'wedding').id;
+    expect(categories).toEqual(['anniversary', 'birthday', 'corporate', 'engagement', 'wedding', 'wedding']);
+    ids.wedding = res.body.templates.find((t) => t.key === 'wedding-garland').id;
   });
 
   it('creates two customers', async () => {

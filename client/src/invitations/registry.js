@@ -4,6 +4,7 @@ import { lazy } from 'react';
 // Adding a new design = add a component here + an entry in server/src/templates.js.
 export const DESIGNS = {
   'wedding-garland': lazy(() => import('./designs/WeddingGarland.jsx')),
+  'wedding-carnival': lazy(() => import('./designs/WeddingCarnival.jsx')),
   'birthday-balloons': lazy(() => import('./designs/BirthdayBalloons.jsx')),
   'engagement-ring': lazy(() => import('./designs/EngagementRing.jsx')),
   'anniversary-book': lazy(() => import('./designs/AnniversaryBook.jsx')),

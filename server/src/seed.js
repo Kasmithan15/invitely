@@ -48,6 +48,13 @@ export async function seed() {
   ];
   for (const t of templates) {
     const title = {
+      'wedding-carnival': 'Ishaan & Meera Wedding Carnival',
+      wedding: 'Aria & Samuel Wedding',
+      birthday: 'Maya’s 30th Birthday',
+      engagement: 'Leah & Omar Engagement',
+      anniversary: 'Ruth & David 25th Anniversary',
+      corporate: 'Future of Work Summit 2027',
+    }[t.key] ?? {
       wedding: 'Aria & Samuel Wedding',
       birthday: 'Maya’s 30th Birthday',
       engagement: 'Leah & Omar Engagement',
@@ -79,5 +86,5 @@ export async function seed() {
       }
     }
   }
-  console.log('Created demo customer demo@example.com with 5 sample invitations');
+  console.log(`Created demo customer demo@example.com with ${templates.length} sample invitations`);
 }
