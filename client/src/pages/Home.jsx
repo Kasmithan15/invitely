@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { api, CATEGORY_LABEL } from '../api.js';
 import { homeFor, useAuth } from '../auth.jsx';
@@ -22,6 +23,71 @@ const STEPS = [
   ['Guests reply', 'Attending, maybe or can’t make it, with party size and dietary needs. No account needed.'],
   ['Hosts follow along', 'Customers log in to see the live headcount, charts, updates and a CSV export.'],
 ];
+
+/* Design panels in the style of the Zinorah department panels:
+   tall photo panels that swing in from the side in 3D as they scroll into view,
+   tilt towards the pointer (photo and text at different depths) with a soft cream light,
+   and widen on hover while the others narrow. Nothing moves with "reduce motion". */
+function DesignPanels({ templates }) {
+  const wrap = useRef(null);
+  useEffect(() => {
+    const panels = [...(wrap.current?.querySelectorAll('.dpanel') || [])];
+    if (!panels.length) return undefined;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !('IntersectionObserver' in window)) {
+      panels.forEach((p) => p.classList.add('is-visible'));
+      return undefined;
+    }
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
+    }), { threshold: 0.2 });
+    panels.forEach((p) => io.observe(p));
+    return () => io.disconnect();
+  }, [templates.length]);
+
+  const fine = typeof window !== 'undefined' && matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const move = (e) => {
+    if (!fine || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const p = e.currentTarget;
+    const r = p.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    p.classList.add('is-tilting');
+    p.style.setProperty('--ry', `${(x * 9).toFixed(2)}deg`);
+    p.style.setProperty('--rx', `${(-y * 7).toFixed(2)}deg`);
+    p.style.setProperty('--mx', x.toFixed(3));
+    p.style.setProperty('--my', y.toFixed(3));
+  };
+  const leave = (e) => {
+    const p = e.currentTarget;
+    p.classList.remove('is-tilting');
+    ['--rx', '--ry', '--mx', '--my'].forEach((k) => p.style.removeProperty(k));
+  };
+
+  return (
+    <div className="dpanels" ref={wrap}>
+      {templates.map((t, i) => (
+        <Link
+          key={t.key}
+          to={`/preview/${t.key}`}
+          className="dpanel"
+          style={{ '--in-ry': i % 2 ? '-16deg' : '16deg', '--delay': `${i * 0.08}s` }}
+          onPointerMove={move}
+          onPointerLeave={leave}
+        >
+          <img className="dpanel-img" src={previewSrc(t.key)} alt="" loading={i < 4 ? 'eager' : 'lazy'} />
+          <span className="dpanel-shine" aria-hidden="true" />
+          <div className="dpanel-body">
+            <span className="dpanel-num">{String(i + 1).padStart(2, '0')} · {CATEGORY_LABEL[t.category]}</span>
+            <h3>{t.name}</h3>
+            <p>{t.description}</p>
+            <span className="dpanel-btn">Open live demo</span>
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
+}
 
 export default function Home() {
   const { user } = useAuth();
@@ -65,21 +131,8 @@ export default function Home() {
           <h2>{templates.length || 'Six'} designs, ready to reuse</h2>
           <p className="muted">Each design can be used by many customers at once, each with their own names, photos and colours.</p>
         </div>
-        <div className="design-grid">
-          {templates.map((t) => (
-            <article key={t.key} className="dcard">
-              <Link to={`/preview/${t.key}`} className="dcard-img" aria-label={`Open the ${t.name} demo`}>
-                <img src={previewSrc(t.key)} alt="" loading="lazy" />
-              </Link>
-              <div className="dcard-body">
-                <span className="badge">{CATEGORY_LABEL[t.category]}</span>
-                <h3>{t.name}</h3>
-                <p className="muted">{t.description}</p>
-                <Link to={`/preview/${t.key}`} className="btn sm">Open live demo</Link>
-              </div>
-            </article>
-          ))}
-        </div>
+        <DesignPanels templates={templates} />
+        <p className="dpanels-hint">Swipe to see all {templates.length} designs →</p>
       </section>
 
       <section className="land-section">
