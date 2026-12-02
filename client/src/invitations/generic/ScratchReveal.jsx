@@ -29,13 +29,13 @@ function paintFoil(ctx, w, h) {
   ctx.fillText('SCRATCH HERE', w / 2, h / 2 + 5);
 }
 
-export default function ScratchReveal({ invitation, onRsvp, preview }) {
+export default function ScratchReveal({ invitation, onRsvp, preview, intro = true }) {
   const { event } = invitation;
   const d = event.details;
   const th = event.theme;
   const c = eventContent(event.category, d);
   const reduce = useReducedMotion();
-  const { canvas, done, reveal, handlers } = useWipe({ paint: paintFoil, brush: 30, threshold: 0.42, round: true });
+  const { canvas, done, reveal, handlers } = useWipe({ paint: paintFoil, brush: 30, threshold: 0.42, round: true, startDone: !intro });
   const date = d.date ? new Date(`${d.date}T00:00:00`) : null;
 
   const vars = {

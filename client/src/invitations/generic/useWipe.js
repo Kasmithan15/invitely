@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 /* Canvas "wipe to reveal" used by Scratch Reveal and Misty Mirror.
    paint(ctx, w, h) draws the cover; dragging erases it with a soft brush.
    When enough is cleared (threshold) the cover fades away and onDone runs. */
-export default function useWipe({ paint, brush = 30, threshold = 0.45, onDone, round = false, deps = [] }) {
+export default function useWipe({ paint, brush = 30, threshold = 0.45, onDone, round = false, startDone = false, deps = [] }) {
   const canvas = useRef(null);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState(startDone);
   const state = useRef({ down: false, last: null, checks: 0 });
 
   useEffect(() => {

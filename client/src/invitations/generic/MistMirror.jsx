@@ -36,13 +36,13 @@ function paintMist(ctx, w, h) {
   ctx.fillText('drag your finger or mouse across the glass', w / 2, h / 2 + Math.max(26, w * 0.045));
 }
 
-export default function MistMirror({ invitation, onRsvp, preview }) {
+export default function MistMirror({ invitation, onRsvp, preview, intro = true }) {
   const { event } = invitation;
   const d = event.details;
   const th = event.theme;
   const c = eventContent(event.category, d);
   const reduce = useReducedMotion();
-  const { canvas, done, reveal, handlers } = useWipe({ paint: paintMist, brush: 46, threshold: 0.4 });
+  const { canvas, done, reveal, handlers } = useWipe({ paint: paintMist, brush: 46, threshold: 0.4, startDone: !intro });
 
   const vars = {
     '--i-ink': th.primary, '--i-accent': th.accent, '--i-bg': th.background,

@@ -359,3 +359,11 @@ legend { font-weight: 600; padding: 0 6px; }
   background: linear-gradient(100deg, rgba(28, 15, 36, .92), rgba(45, 27, 54, .6) 60%, rgba(45, 27, 54, .2)), var(--photo-lights) center 35% / cover no-repeat, #2d1b36; }
 .welcome h1 { color: #fff; font: 600 clamp(28px, 3.6vw, 40px) 'Cormorant Garamond', Georgia, serif; }
 .welcome p { margin: 6px 0 0; color: rgba(255, 248, 240, .82); max-width: 52ch; }
+
+/* live preview follows the field being edited */
+.phone-wrap { position: relative; }
+.editing-chip { position: absolute; top: 18px; left: 50%; translate: -50% 0; z-index: 5; padding: 6px 14px; border-radius: 99px; background: rgba(45, 27, 54, .92); color: #fff; font-size: 12.5px; font-weight: 600; white-space: nowrap; box-shadow: 0 8px 20px -8px rgba(0, 0, 0, .5); animation: chip-in .3s ease; pointer-events: none; }
+@keyframes chip-in { from { opacity: 0; translate: -50% -6px; } }
+.edit-flash { animation: edit-flash 1.6s ease; border-radius: 10px; }
+@keyframes edit-flash { 0%, 35% { box-shadow: 0 0 0 3px #d8b26a, 0 0 24px 6px rgba(216, 178, 106, .55); } 100% { box-shadow: 0 0 0 0 rgba(216, 178, 106, 0); } }
+@media (prefers-reduced-motion: reduce) { .edit-flash { animation: none; outline: 2px solid #d8b26a; } }

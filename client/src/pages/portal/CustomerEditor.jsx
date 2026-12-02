@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { api, CATEGORY_LABEL } from '../../api.js';
 import FieldForm from '../../components/FieldForm.jsx';
 import SharePanel from '../../components/SharePanel.jsx';
+import useFollowPreview from '../../components/followPreview.js';
 import { CopyLink, toast } from '../../components/ui.jsx';
 import InvitationView from '../../invitations/InvitationView.jsx';
 import { previewSrc } from '../Home.jsx';
@@ -31,6 +32,7 @@ export default function CustomerEditor() {
   const [frame, setFrame] = useState('phone');
   const [replay, setReplay] = useState(0);
   const [saved, setSaved] = useState(false);
+  const [showIntro, setShowIntro] = useState(false);
   const [share, setShare] = useState(false);
 
   const load = () => Promise.all([api.get(`${base}/form`), api.get(`${base}/designs`)]).then(([f, d]) => {
@@ -52,6 +54,7 @@ export default function CustomerEditor() {
   }, [dirty]);
 
   const design = designs.find((x) => x.id === designId);
+  const { frame: previewFrame, label: editingLabel, formProps } = useFollowPreview(loaded?.schema);
   const formSchema = useMemo(() => (loaded?.schema || [])
     .map((g) => ({ ...g, fields: g.fields.filter((f) => !isImage(f)) }))
     .filter((g) => g.fields.length), [loaded]);
@@ -60,12 +63,13 @@ export default function CustomerEditor() {
   if (!loaded || !details || !design) return <div className="page-loading">Opening the editor…</div>;
   const event = loaded.event;
 
-  const change = (next) => { setDetails(next); setDirty(true); };
+  const change = (next) => { setDetails(next); setDirty(true); if (showIntro) setShowIntro(false); };
   const pickDesign = (d) => {
     if (d.id === designId) return;
     setDesignId(d.id);
     setTheme(d.default_theme);
     setDirty(true);
+    setShowIntro(false);
     setReplay((r) => r + 1);
   };
 
@@ -122,7 +126,7 @@ export default function CustomerEditor() {
       {share && <SharePanel event={event} previewTo={`/portal/events/${id}/view`} onClose={() => setShare(false)} />}
 
       <div className={`editor${frame === 'desktop' ? ' wide' : ''}`}>
-        <form className="stack" onSubmit={save}>
+        <form className="stack" onSubmit={save} {...formProps}>
           <fieldset>
             <legend>Design</legend>
             <div className="ce-designs" role="radiogroup" aria-label="Design">
@@ -166,12 +170,15 @@ export default function CustomerEditor() {
               <button type="button" className={frame === 'desktop' ? 'on' : ''} onClick={() => setFrame('desktop')}>Wide</button>
             </div>
             <span className="row" style={{ gap: 6 }}>
-              <button type="button" className="btn sm" onClick={() => setReplay((r) => r + 1)}>Replay opening</button>
+              <button type="button" className="btn sm" onClick={() => { setShowIntro(true); setReplay((r) => r + 1); }}>Replay opening</button>
               <Link className="btn sm" to={`/portal/events/${id}/view`} onClick={leave}>Full screen</Link>
             </span>
           </div>
-          <div className={`phone ${frame === 'desktop' ? 'desktop' : ''}`}>
-            <InvitationView key={`${design.key}-${replay}`} invitation={invitation} preview />
+          <div className="phone-wrap">
+            <div className={`phone ${frame === 'desktop' ? 'desktop' : ''}`} ref={previewFrame}>
+              <InvitationView key={`${design.key}-${replay}`} invitation={invitation} preview intro={showIntro} />
+            </div>
+            {editingLabel && <span className="editing-chip" aria-live="polite">Editing: {editingLabel}</span>}
           </div>
           <p className="small muted" style={{ textAlign: 'center', margin: 0 }}>Live preview · replies sent here are not saved</p>
         </div>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, CATEGORY_LABEL } from '../../api.js';
 import FieldForm from '../../components/FieldForm.jsx';
+import useFollowPreview from '../../components/followPreview.js';
 import { CopyLink, toast } from '../../components/ui.jsx';
 import InvitationView from '../../invitations/InvitationView.jsx';
 
@@ -22,6 +23,7 @@ export default function EventEditor() {
   const [busy, setBusy] = useState(false);
   const [frame, setFrame] = useState('phone');
   const [replay, setReplay] = useState(0);
+  const [showIntro, setShowIntro] = useState(false);
 
   useEffect(() => {
     Promise.all([api.get('/admin/templates'), api.get('/admin/customers'), id ? api.get(`/admin/events/${id}`) : null]).then(
@@ -43,6 +45,7 @@ export default function EventEditor() {
   }, [id]);
 
   const template = useMemo(() => templates.find((t) => t.id === form?.templateId), [templates, form?.templateId]);
+  const { frame: previewFrame, label: editingLabel, formProps } = useFollowPreview(template?.field_schema);
 
   if (error && !form) return <p className="error">{error}</p>;
   if (!form || !template) return <div className="page-loading">Loading editor…</div>;
@@ -93,7 +96,7 @@ export default function EventEditor() {
       {saved?.status === 'published' && <CopyLink link={saved.link} />}
 
       <div className={`editor${frame === 'desktop' ? ' wide' : ''}`}>
-        <form className="stack" onSubmit={save}>
+        <form className="stack" onSubmit={save} {...formProps} onChange={() => showIntro && setShowIntro(false)}>
           <fieldset>
             <legend>Invitation</legend>
             <label className="field">Title (shown in portals and the browser tab)<input id="e-title" required value={form.title} onChange={set('title')} placeholder="e.g. Aria & Samuel Wedding" /></label>
@@ -150,10 +153,13 @@ export default function EventEditor() {
               <button type="button" className={frame === 'phone' ? 'on' : ''} onClick={() => setFrame('phone')}>Phone</button>
               <button type="button" className={frame === 'desktop' ? 'on' : ''} onClick={() => setFrame('desktop')}>Wide</button>
             </div>
-            <button type="button" className="btn sm" onClick={() => setReplay((r) => r + 1)}>Replay animation</button>
+            <button type="button" className="btn sm" onClick={() => { setShowIntro(true); setReplay((r) => r + 1); }}>Replay animation</button>
           </div>
-          <div className={`phone ${frame === 'desktop' ? 'desktop' : ''}`}>
-            <InvitationView key={`${template.key}-${replay}`} invitation={invitation} preview />
+          <div className="phone-wrap">
+            <div className={`phone ${frame === 'desktop' ? 'desktop' : ''}`} ref={previewFrame}>
+              <InvitationView key={`${template.key}-${replay}`} invitation={invitation} preview intro={showIntro} />
+            </div>
+            {editingLabel && <span className="editing-chip" aria-live="polite">Editing: {editingLabel}</span>}
           </div>
           <p className="small muted" style={{ textAlign: 'center', margin: 0 }}>Preview: replies sent here are not saved.</p>
         </div>
