@@ -16,12 +16,18 @@ body { background: var(--sc-bg); color: var(--on-plum); font: 15px/1.5 Inter, sy
 .sc-replay { font-family: inherit; font-weight: 500; font-size: 14px; color: var(--gold); background: transparent; border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent); border-radius: 99px; padding: 7px 16px; cursor: pointer; transition: background .2s; }
 .sc-replay:hover { background: color-mix(in srgb, var(--gold) 14%, transparent); }
 .sc-tabs a:focus-visible, .sc-replay:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.sc-note { margin: 0; padding: 7px max(4vw, 16px); font-size: 13px; color: color-mix(in srgb, var(--on-plum) 75%, transparent); background: var(--plum-2); }
+.sc-designs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px max(4vw, 16px); background: var(--plum-2); }
+.sc-designs a { padding: 5px 12px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); color: var(--on-plum); text-decoration: none; font-size: 13px; white-space: nowrap; }
+.sc-designs a:hover { border-color: var(--gold); }
+.sc-designs a.on { background: var(--gold); border-color: var(--gold); color: var(--plum); font-weight: 600; }
+.sc-designs a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.sc-note { margin-left: 6px; font-size: 12.5px; color: color-mix(in srgb, var(--on-plum) 70%, transparent); }
 .sc-stage { flex: 1; min-height: 0; overflow: hidden; position: relative; background: var(--plum); }
 .sc-slide { position: absolute; inset: 0; overflow: auto; }
 .page-loading { display: grid; place-items: center; min-height: 50vh; color: #a99fb0; }
 @media (max-width: 600px) {
   .sc-note { display: none; }
+  .sc-designs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .sc-bar { flex-wrap: nowrap; gap: 8px; padding: 8px 12px; }
   .sc-name { font-size: 0; gap: 0; }
   .sc-name svg { width: 24px; height: 24px; }

@@ -1,5 +1,5 @@
 import { Component, Suspense } from 'react';
-import { DESIGNS } from './registry.js';
+import { designFor } from './registry.js';
 
 class Boundary extends Component {
   state = { error: null };
@@ -12,7 +12,7 @@ class Boundary extends Component {
 
 // Renders any design from data. Used by the guest page, the admin live preview and the design gallery.
 export default function InvitationView({ invitation, onRsvp, preview = false, intro = true }) {
-  const Design = DESIGNS[invitation.event.template_key];
+  const Design = designFor(invitation.event.template_key);
   if (!Design) return <div className="page-loading">Unknown design “{invitation.event.template_key}”.</div>;
   return (
     <Boundary>

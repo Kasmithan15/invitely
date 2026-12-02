@@ -2,9 +2,9 @@
 // It implements the same endpoints with the same rules, storing data in localStorage,
 // so the admin panel, customer portal and RSVPs can be tried without a server.
 // Each visitor gets their own copy of the data; nothing is shared or sent anywhere.
-import { TEMPLATES } from '../../../server/src/templates.js';
+import { FEATURED, TEMPLATES } from '../../../server/src/templates.js';
 
-const KEY = 'invitely-demo-db-v6';
+const KEY = 'invitely-demo-db-v7';
 const SESSION = 'invitely-demo-session';
 
 class ApiError extends Error {
@@ -49,7 +49,7 @@ function seed() {
     ['Arjun Patel', 'attending', 2, 'Vegan', ''],
     ['Sofia Rossi', null],
   ];
-  for (const t of db.templates.filter((x) => x.is_active)) {
+  for (const t of db.templates.filter((x) => FEATURED.includes(x.key))) {
     const title = { 'wedding-carnival': 'Ishaan & Meera Wedding Carnival', 'wedding-royal': 'Aarav & Diya Royal Wedding' }[t.key] || titles[t.category];
     const ev = { id: uid(), customer_id: customer.id, template_id: t.id, title, slug: slugify(title), details: structuredClone(t.default_details), theme: { ...t.default_theme }, rsvp_deadline: null, status: 'published', created_at: now(), updated_at: now() };
     db.events.push(ev);
@@ -344,6 +344,26 @@ function customer(db, parts, method, body, query = new URLSearchParams()) {
   if (parts[0] === 'activity') {
     const mine = new Set(db.events.filter((e) => e.customer_id === user.id).map((e) => e.id));
     return { activity: activityView(db, db.activity.filter((a) => mine.has(a.event_id))).slice(0, 200) };
+  }
+  if (parts[0] === 'events' && parts[2] === 'designs') {
+    const e = findEvent(db, user, parts[1]);
+    const cat = db.templates.find((x) => x.id === e.template_id).category;
+    return { current: e.template_id, designs: db.templates.filter((x) => x.category === cat && (x.is_active || x.id === e.template_id)).map(({ id, key, name, description }) => ({ id, key, name, description })) };
+  }
+  if (parts[0] === 'events' && parts[2] === 'design' && method === 'PATCH') {
+    const e = findEvent(db, user, parts[1]);
+    const cat = db.templates.find((x) => x.id === e.template_id).category;
+    const t = db.templates.find((x) => x.id === body.templateId && x.category === cat && x.is_active);
+    if (!t) fail(400, 'Choose one of the designs for this event type');
+    const merged = {};
+    for (const f of fieldsOf(t.field_schema)) {
+      const v = e.details[f.key];
+      merged[f.key] = v == null || v === '' || (Array.isArray(v) && !v.length) ? structuredClone(t.default_details[f.key]) : v;
+    }
+    Object.assign(e, { template_id: t.id, details: cleanDetails(t.field_schema, merged), theme: { ...t.default_theme }, updated_at: now() });
+    log(db, { actor: user, action: 'invitation', eventId: e.id, message: `${user.name} changed the design to ${t.name}` });
+    save();
+    return { event: eventView(db, e) };
   }
   if (parts[0] === 'events' && parts[2] === 'photos') {
     const e = findEvent(db, user, parts[1]);

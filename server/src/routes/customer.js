@@ -3,10 +3,10 @@ import multer from 'multer';
 import { logActivity } from '../activity.js';
 import { requireRole } from '../auth.js';
 import { one, query } from '../db.js';
-import { fieldsOf } from '../details.js';
+import { cleanDetails, fieldsOf } from '../details.js';
 import { findEventFor, insightsRouter, publicLink } from '../insights.js';
 import { saveImage } from '../storage.js';
-import { HttpError } from '../util.js';
+import { HttpError, assertUuid } from '../util.js';
 
 // Customer portal API. Every query is filtered by the logged-in customer's id.
 const router = express.Router();
@@ -98,6 +98,36 @@ router.delete('/events/:id/photos/:key', async (req, res) => {
   await logActivity({ actor: req.user, action: 'invitation', eventId: event.id, message: `${req.user.name} removed a picture: ${field.label.split(' (')[0].split(',')[0]}` });
   event.details = details;
   res.json({ photos: photoList(event, fields) });
+});
+
+/* ---------- design: customers choose between the designs available for their event type ---------- */
+
+router.get('/events/:id/designs', async (req, res) => {
+  const event = await findEventFor(req.user, req.params.id);
+  const designs = await query(
+    `select id, key, name, description from templates where category = $1 and (is_active or id = $2) order by created_at, name`,
+    [event.category, event.template_id],
+  );
+  res.json({ current: event.template_id, designs });
+});
+
+router.patch('/events/:id/design', async (req, res) => {
+  const event = await findEventFor(req.user, req.params.id);
+  const templateId = assertUuid(String(req.body?.templateId || ''));
+  const t = await one('select * from templates where id = $1 and category = $2 and is_active', [templateId, event.category]);
+  if (!t) throw new HttpError(400, 'Choose one of the designs for this event type');
+  // keep everything the customer already has; fill anything new (e.g. sample photos) from the design
+  const merged = {};
+  for (const f of fieldsOf(t.field_schema)) {
+    const v = event.details[f.key];
+    const empty = v == null || v === '' || (Array.isArray(v) && !v.length);
+    merged[f.key] = empty ? t.default_details[f.key] : v;
+  }
+  const details = cleanDetails(t.field_schema, merged);
+  await query('update events set template_id = $1, details = $2::jsonb, theme = $3::jsonb, updated_at = now() where id = $4',
+    [t.id, JSON.stringify(details), JSON.stringify(t.default_theme), event.id]);
+  await logActivity({ actor: req.user, action: 'invitation', eventId: event.id, message: `${req.user.name} changed the design to ${t.name}` });
+  res.json({ event: await findEventFor(req.user, event.id) });
 });
 
 router.use('/events', insightsRouter());

@@ -8,7 +8,9 @@ import { useLoad } from '../components/ui.jsx';
 // Rendered previews of each design live in public/previews/<template key>.jpg
 export const previewSrc = (key) => `${import.meta.env.BASE_URL}previews/${key}.jpg`;
 
-const ORDER = ['wedding-royal', 'wedding-carnival', 'wedding-garland', 'engagement-ring', 'birthday-balloons', 'anniversary-book', 'corporate-pass'];
+const CATS = ['wedding', 'engagement', 'birthday', 'anniversary', 'corporate'];
+const COVER = { wedding: 'wedding-royal', engagement: 'engagement-ring', birthday: 'birthday-balloons', anniversary: 'anniversary-book', corporate: 'corporate-pass' };
+const ORDER = [...Object.values(COVER), 'wedding-carnival', 'wedding-garland'];
 const FAN = [
   { x: '-96%', r: -12, z: 1 },
   { x: '-50%', r: -6, z: 2 },
@@ -28,7 +30,7 @@ const STEPS = [
    tall photo panels that swing in from the side in 3D as they scroll into view,
    tilt towards the pointer (photo and text at different depths) with a soft cream light,
    and widen on hover while the others narrow. Nothing moves with "reduce motion". */
-function DesignPanels({ templates }) {
+function DesignPanels({ groups }) {
   const wrap = useRef(null);
   useEffect(() => {
     const panels = [...(wrap.current?.querySelectorAll('.dpanel') || [])];
@@ -43,7 +45,7 @@ function DesignPanels({ templates }) {
     }), { threshold: 0.2 });
     panels.forEach((p) => io.observe(p));
     return () => io.disconnect();
-  }, [templates.length]);
+  }, [groups.length]);
 
   const fine = typeof window !== 'undefined' && matchMedia('(hover: hover) and (pointer: fine)').matches;
   const move = (e) => {
@@ -66,24 +68,27 @@ function DesignPanels({ templates }) {
 
   return (
     <div className="dpanels" ref={wrap}>
-      {templates.map((t, i) => (
-        <Link
-          key={t.key}
-          to={`/preview/${t.key}`}
+      {groups.map(({ cat, designs }, i) => (
+        <div
+          key={cat}
           className="dpanel"
           style={{ '--in-ry': i % 2 ? '-16deg' : '16deg', '--delay': `${i * 0.08}s` }}
           onPointerMove={move}
           onPointerLeave={leave}
         >
-          <img className="dpanel-img" src={previewSrc(t.key)} alt="" loading={i < 4 ? 'eager' : 'lazy'} />
+          <img className="dpanel-img" src={previewSrc(designs[0].key)} alt="" loading={i < 4 ? 'eager' : 'lazy'} />
           <span className="dpanel-shine" aria-hidden="true" />
           <div className="dpanel-body">
-            <span className="dpanel-num">{String(i + 1).padStart(2, '0')} · {CATEGORY_LABEL[t.category]}</span>
-            <h3>{t.name}</h3>
-            <p>{t.description}</p>
-            <span className="dpanel-btn">Open live demo</span>
+            <span className="dpanel-num">{String(i + 1).padStart(2, '0')} · {designs.length} designs</span>
+            <h3>{CATEGORY_LABEL[cat]}</h3>
+            <ul className="dpanel-list">
+              {designs.map((t) => (
+                <li key={t.key}><Link to={`/preview/${t.key}`}>{t.name}<span aria-hidden="true"> →</span></Link></li>
+              ))}
+            </ul>
+            <Link to={`/preview/${designs[0].key}`} className="dpanel-btn">Open live demo</Link>
           </div>
-        </Link>
+        </div>
       ))}
     </div>
   );
@@ -92,7 +97,9 @@ function DesignPanels({ templates }) {
 export default function Home() {
   const { user } = useAuth();
   const { data } = useLoad(() => api.get('/public/templates'), []);
-  const templates = (data?.templates || []).slice().sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
+  const all = data?.templates || [];
+  const byCat = CATS.map((cat) => ({ cat, designs: all.filter((t) => t.category === cat).sort((a, b) => (a.key === COVER[cat] ? -1 : b.key === COVER[cat] ? 1 : 0)) })).filter((g) => g.designs.length);
+  const templates = byCat.map((g) => g.designs[0]);
   const fan = [templates[1], templates[3], templates[0], templates[2], templates[4]].filter(Boolean);
   const portal = user ? homeFor(user.role) : '/login';
 
@@ -128,11 +135,11 @@ export default function Home() {
 
       <section className="land-section" id="designs">
         <div>
-          <h2>{templates.length || 'Six'} designs, ready to reuse</h2>
-          <p className="muted">Each design can be used by many customers at once, each with their own names, photos and colours.</p>
+          <h2>{all.length || 20} designs for {byCat.length || 5} kinds of events</h2>
+          <p className="muted">At least four designs for every event. Customers pick the one they like, and each design can be used by many customers at once.</p>
         </div>
-        <DesignPanels templates={templates} />
-        <p className="dpanels-hint">Swipe to see all {templates.length} designs →</p>
+        <DesignPanels groups={byCat} />
+        <p className="dpanels-hint">Swipe to see every event type →</p>
       </section>
 
       <section className="land-section">

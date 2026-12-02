@@ -53,11 +53,13 @@ describe('authentication', () => {
 });
 
 describe('admin manages customers, designs and events', () => {
-  it('lists the seven seeded designs', async () => {
+  it('has at least four designs for every event type', async () => {
     const res = await admin.get('/api/admin/templates');
     expect(res.status).toBe(200);
-    const categories = res.body.templates.map((t) => t.category).sort();
-    expect(categories).toEqual(['anniversary', 'birthday', 'corporate', 'engagement', 'wedding', 'wedding', 'wedding']);
+    const perType = {};
+    for (const t of res.body.templates) perType[t.category] = (perType[t.category] || 0) + 1;
+    expect(Object.keys(perType).sort()).toEqual(['anniversary', 'birthday', 'corporate', 'engagement', 'wedding']);
+    for (const n of Object.values(perType)) expect(n).toBeGreaterThanOrEqual(4);
     ids.wedding = res.body.templates.find((t) => t.key === 'wedding-garland').id;
   });
 
@@ -254,5 +256,27 @@ describe('customers add their own pictures', () => {
     await a.post(`/api/me/events/${ids.event_a}/photos/photo`).attach('file', Buffer.from('not an image at all'), 'x.png').expect(400);
     const b = await login('b@test.com', 'Password1!');
     await b.post(`/api/me/events/${ids.event_a}/photos/photo`).attach('file', PNG, 'x.png').expect(404);
+  });
+});
+
+describe('customers choose their design', () => {
+  it('lists the designs for the event type and switches while keeping details', async () => {
+    const a = await login('a@test.com', 'NewPassword1!');
+    const list = await a.get(`/api/me/events/${ids.event_a}/designs`);
+    expect(list.body.designs.length).toBeGreaterThanOrEqual(4);
+    const card = list.body.designs.find((d) => d.key === 'wedding-card');
+    const res = await a.patch(`/api/me/events/${ids.event_a}/design`).send({ templateId: card.id });
+    expect(res.status).toBe(200);
+    expect(res.body.event.template_key).toBe('wedding-card');
+    expect(res.body.event.details.partner1).toBe('P1-a');
+    const pub = await request(app).get(`/api/public/invitations/${ids.slug_a}`);
+    expect(pub.body.event.template_key).toBe('wedding-card');
+  });
+
+  it('refuses designs from another event type', async () => {
+    const a = await login('a@test.com', 'NewPassword1!');
+    const all = await admin.get('/api/admin/templates');
+    const birthday = all.body.templates.find((t) => t.category === 'birthday');
+    await a.patch(`/api/me/events/${ids.event_a}/design`).send({ templateId: birthday.id }).expect(400);
   });
 });

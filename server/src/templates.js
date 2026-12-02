@@ -40,7 +40,6 @@ export const TEMPLATES = [
   {
     key: 'wedding-garland',
     category: 'wedding',
-    active: false, // hidden: one wedding design (Royal Wedding) is shown; admin can switch it back on
     name: 'Floral Garland',
     description: 'A garland of flowers and leaves with a 3D envelope opening. No religious symbols, suits every faith.',
     field_schema: [
@@ -142,7 +141,6 @@ export const TEMPLATES = [
   {
     key: 'wedding-carnival',
     category: 'wedding',
-    active: false, // hidden: one wedding design (Royal Wedding) is shown; admin can switch it back on
     name: 'Wedding Carnival',
     description: 'A pastel garden carnival: curtains part and the illustrated couple walk in hand in hand. Upload your own couple picture to replace the illustration.',
     field_schema: [
@@ -395,3 +393,73 @@ export const TEMPLATES = [
     default_theme: { primary: '#0d1b3d', accent: '#2f6bff', background: '#eef2fb', highlight: '#19d3a2' },
   },
 ];
+
+/* ---------- four designs per event type ----------
+   The reusable styles (Photo Story, Gold Foil Card, Night of Lights, Botanical Wreath) take each event
+   type's own fields from its original design, so switching between designs keeps the customer's details. */
+const BASE = { wedding: 'wedding-garland', engagement: 'engagement-ring', birthday: 'birthday-balloons', anniversary: 'anniversary-book', corporate: 'corporate-pass' };
+
+const STYLES = {
+  photo: {
+    name: 'Photo Story',
+    description: 'Real photography: your photo is revealed through an opening circle, the camera glides in, then a photo gallery.',
+    theme: { primary: '#2d1b36', accent: '#d8b26a', background: '#faf5f7' },
+  },
+  card: {
+    name: 'Gold Foil Card',
+    description: 'A folded ivory card with a gold-foil monogram that opens in 3D, with shimmering gold lettering.',
+    theme: { primary: '#2d1b36', accent: '#c9a35a', background: '#f3e4ea', paper: '#fffaf4', rose: '#d6537a' },
+  },
+  lights: {
+    name: 'Night of Lights',
+    description: 'A plum night sky full of glowing 3D lanterns that light up when the guest taps.',
+    theme: { ink: '#f7eff9', accent: '#d8b26a', background: '#1c0f24', glow: '#ffb35c' },
+  },
+  botanical: {
+    name: 'Botanical Wreath',
+    description: 'A blush and sage wreath of leaves and blooms grows around the names.',
+    theme: { primary: '#3b1530', accent: '#c9a35a', background: '#fbf3f3', leaf: '#8fae95', flower: '#e8a1ae' },
+  },
+};
+
+const PHOTOS = {
+  engagement: { heroPhoto: 'stock:royal-mehndi', gallery: ['stock:royal-hands', 'stock:royal-venue'] },
+  birthday: { heroPhoto: 'stock:birthday-hero', gallery: ['stock:birthday-candles'] },
+  anniversary: { heroPhoto: 'stock:anniversary-hero', gallery: ['stock:anniversary-couch'] },
+  corporate: { heroPhoto: 'stock:corporate-hero', gallery: ['stock:corporate-audience'] },
+};
+
+const PLAN = {
+  wedding: ['card'],
+  engagement: ['photo', 'card', 'lights'],
+  birthday: ['photo', 'lights', 'card'],
+  anniversary: ['photo', 'card', 'botanical'],
+  corporate: ['photo', 'card', 'lights'],
+};
+
+const photoFields = {
+  group: 'Photos',
+  fields: [
+    { key: 'heroPhoto', label: 'Main photo (revealed when the invitation opens)', type: 'image' },
+    { key: 'gallery', label: 'Photo gallery', type: 'images' },
+  ],
+};
+
+for (const [category, styles] of Object.entries(PLAN)) {
+  const base = TEMPLATES.find((t) => t.key === BASE[category]);
+  for (const style of styles) {
+    const st = STYLES[style];
+    TEMPLATES.push({
+      key: `${category}-${style}`,
+      category,
+      name: st.name,
+      description: st.description,
+      field_schema: style === 'photo' ? [...base.field_schema, photoFields] : base.field_schema,
+      default_details: style === 'photo' ? { ...base.default_details, ...PHOTOS[category] } : { ...base.default_details },
+      default_theme: { ...st.theme },
+    });
+  }
+}
+
+// The design each event type's sample invitation uses
+export const FEATURED = Object.values({ ...BASE, wedding: 'wedding-royal' });

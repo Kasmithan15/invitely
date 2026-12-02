@@ -1,0 +1,88 @@
+/* ---------- Photo Story ---------- */
+.ps-hero { position: relative; height: clamp(560px, 62cqw, 760px); overflow: hidden; background: radial-gradient(80% 70% at 50% 40%, color-mix(in srgb, var(--i-ink) 70%, #5a2a45), var(--i-ink)); }
+.ps-photo { position: absolute; inset: 0; }
+.ps-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+.ps-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 8, 26, .35), rgba(20, 8, 26, 0) 30%, rgba(20, 8, 26, .35) 60%, color-mix(in srgb, var(--ps-shade) 92%, transparent) 100%); }
+.ps-intro { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; text-align: center; color: #fff6ea; padding: 16px; }
+.ps-mono { width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--i-accent); font: 400 40px/1 'Great Vibes', cursive; color: var(--i-accent); box-shadow: 0 0 0 8px rgba(216, 178, 106, .12); }
+.ps-kicker { margin: 0; font: italic 400 clamp(17px, 3cqw, 22px) var(--i-display); color: rgba(255, 246, 234, .88); }
+.ps-title { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 clamp(16px, 5cqw, 48px) clamp(28px, 6cqw, 60px); text-align: center; color: #fff6ea; display: grid; gap: 8px; justify-items: center; }
+.ps-title h1 { margin: 0; font: 600 clamp(40px, 8cqw, 84px)/1.04 var(--i-display); color: #fff; text-shadow: 0 2px 24px rgba(0, 0, 0, .55); }
+.ps-title h1.script { font: 400 clamp(52px, 10cqw, 104px)/1.05 'Great Vibes', cursive; }
+.ps-sub { margin: 0; font: italic 400 clamp(19px, 3.4cqw, 26px) var(--i-display); color: var(--i-accent); }
+.ps-title .gx-when { color: rgba(255, 246, 234, .9); margin-top: 6px; }
+
+/* ---------- Gold Foil Card ---------- */
+.fc-stage { position: relative; padding: clamp(36px, 7cqw, 80px) 16px clamp(28px, 5cqw, 48px); display: grid; justify-items: center; gap: 22px; perspective: 1800px;
+  background: radial-gradient(70% 60% at 50% 40%, color-mix(in srgb, #fff 40%, var(--i-bg)), var(--i-bg)); }
+.fc-card { --w: min(360px, 82cqw); position: relative; width: var(--w); aspect-ratio: 5 / 7; transform-style: preserve-3d; transition: translate 1.4s cubic-bezier(.55, 0, .25, 1); }
+.fc-card.open { translate: calc(var(--w) / 2) 0; }
+.fc-page, .fc-face { position: absolute; inset: 0; border-radius: 6px; background: var(--fc-paper);
+  background-image: radial-gradient(rgba(0, 0, 0, .025) 1px, transparent 1px); background-size: 6px 6px; }
+.fc-page { display: grid; align-content: center; justify-items: center; gap: 8px; padding: 30px 24px; text-align: center; color: var(--i-ink);
+  box-shadow: inset 12px 0 18px -14px rgba(0, 0, 0, .3), 0 30px 50px -28px rgba(45, 27, 54, .55); }
+.fc-photo { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 2px solid var(--i-accent); margin-bottom: 4px; }
+.fc-kicker { margin: 0; font: italic 400 16px var(--i-display); color: var(--i-muted); }
+.fc-foil { margin: 0; font: 600 clamp(30px, 7cqw, 44px)/1.08 var(--i-display);
+  background: linear-gradient(100deg, #9b7428 0%, #e9cc85 28%, #fff3cf 40%, #d8b26a 52%, #9b7428 70%, #e9cc85 100%) 0 0 / 250% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: fc-shimmer 5s linear infinite; }
+.fc-foil.script { font: 400 clamp(40px, 9cqw, 56px)/1.1 'Great Vibes', cursive; }
+@keyframes fc-shimmer { to { background-position: -250% 0; } }
+.fc-sub { margin: 0; font: italic 400 18px var(--i-display); color: var(--fc-rose); }
+.fc-rule { width: 64px; height: 1px; background: var(--i-accent); margin: 6px 0; }
+.fc-page .gx-when { flex-direction: column; gap: 2px; font-size: 14px; }
+.fc-page .gx-when span + span::before { display: none; }
+.fc-addr { margin: 0; font-size: 13px; color: var(--i-muted); }
+.fc-cover { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; z-index: 2; }
+.fc-face { -webkit-backface-visibility: hidden; backface-visibility: hidden; display: grid; place-content: center; justify-items: center; gap: 16px; text-align: center; padding: 28px; }
+.fc-face.front { transform: rotateY(0deg) translateZ(1px); background-color: color-mix(in srgb, var(--fc-paper) 92%, var(--fc-rose)); box-shadow: 0 30px 50px -28px rgba(45, 27, 54, .6); }
+.fc-face.back { transform: rotateY(180deg) translateZ(1px); }
+.fc-border { position: absolute; inset: 14px; border: 1px solid var(--i-accent); border-radius: 3px; box-shadow: inset 0 0 0 4px var(--fc-paper), inset 0 0 0 5px color-mix(in srgb, var(--i-accent) 55%, transparent); pointer-events: none; }
+.fc-mono { font: 400 clamp(54px, 14cqw, 76px)/1 'Great Vibes', cursive; }
+.fc-cover-text { margin: 0; font: 500 12px var(--i-font); letter-spacing: .22em; text-transform: uppercase; color: var(--i-muted); max-width: 22ch; }
+.fc-inside-note { margin: 0; font: italic 400 19px/1.45 var(--i-display); color: var(--i-ink); max-width: 22ch; }
+/* Safari: show the right face of the cover by state, halfway through the turn */
+.fc-cover .fc-face.front { visibility: visible; transition: visibility 0s .7s; }
+.fc-card.open .fc-cover .fc-face.front { visibility: hidden; }
+.fc-cover .fc-face.back { visibility: hidden; transition: visibility 0s .7s; }
+.fc-card.open .fc-cover .fc-face.back { visibility: visible; }
+.fc-open { color: var(--i-ink); border-color: var(--i-accent); background: var(--fc-paper); }
+.fc-open:hover { color: var(--i-ink); }
+@container (max-width: 640px) {
+  .fc-card { --w: min(320px, 80cqw); }
+  .fc-card.open { translate: 0 0; }
+  .fc-card.open .fc-cover { opacity: 0; transition: opacity .4s .9s; }
+}
+
+/* ---------- Night of Lights ---------- */
+.nl-hero { position: relative; height: clamp(560px, 64cqw, 760px); overflow: hidden; background: radial-gradient(90% 70% at 50% 110%, color-mix(in srgb, var(--nl-glow) 22%, var(--i-bg)), var(--i-bg) 65%); }
+.nl-stars { position: absolute; inset: 0; background-image: radial-gradient(1.5px 1.5px at 20% 30%, #fff8, transparent), radial-gradient(1px 1px at 70% 20%, #fff7, transparent), radial-gradient(1.5px 1.5px at 40% 70%, #fff6, transparent), radial-gradient(1px 1px at 85% 60%, #fff8, transparent), radial-gradient(1px 1px at 10% 80%, #fff6, transparent), radial-gradient(1.2px 1.2px at 55% 45%, #fff7, transparent); background-size: 340px 340px; animation: nl-twinkle 4s ease-in-out infinite alternate; }
+@keyframes nl-twinkle { to { opacity: .45; } }
+.nl-3d { z-index: 1; }
+.nl-title { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; padding: 16px; color: var(--i-ink); }
+.nl-intro { display: grid; justify-items: center; gap: 18px; }
+.nl-kicker { margin: 0; font: italic 400 clamp(17px, 3cqw, 22px) var(--i-display); color: color-mix(in srgb, var(--i-ink) 80%, transparent); }
+.nl-title h1 { margin: 0; font: 600 clamp(42px, 8.5cqw, 88px)/1.04 var(--i-display); color: #fff; text-shadow: 0 0 18px color-mix(in srgb, var(--nl-glow) 75%, transparent), 0 0 48px color-mix(in srgb, var(--nl-glow) 45%, transparent); }
+.nl-title h1.script { font: 400 clamp(54px, 10cqw, 104px)/1.05 'Great Vibes', cursive; }
+.nl-sub { margin: 0; font: italic 400 clamp(19px, 3.4cqw, 26px) var(--i-display); color: var(--i-accent); }
+.nl .gx-cta { background: rgba(255, 255, 255, .06); }
+.nl .gx-panel { border-color: rgba(255, 255, 255, .1); border-top-color: var(--i-accent); }
+.nl .gx-moments h2, .nl .gx-panel h2, .nl .gx-msg { color: #fff; }
+
+/* ---------- Botanical Wreath ---------- */
+.bw-hero { padding: clamp(28px, 6cqw, 64px) 16px clamp(24px, 5cqw, 44px); display: grid; justify-items: center; gap: 14px;
+  background: radial-gradient(60% 60% at 50% 45%, #fff, var(--i-bg) 75%); }
+.bw-ring { position: relative; width: min(520px, 92cqw); aspect-ratio: 1; }
+.bw-wreath { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.bw-center { position: absolute; inset: 18%; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; color: var(--i-ink); }
+.bw-kicker { margin: 0; font: italic 400 clamp(15px, 2.6cqw, 18px) var(--i-display); color: var(--i-muted); }
+.bw-center h1 { margin: 0; font: 600 clamp(30px, 6.5cqw, 50px)/1.08 var(--i-display); }
+.bw-center h1.script { font: 400 clamp(40px, 8.4cqw, 64px)/1.1 'Great Vibes', cursive; }
+.bw-sub { margin: 0; font: italic 400 clamp(16px, 2.8cqw, 20px) var(--i-display); color: var(--i-accent); }
+.bw-bud { all: unset; cursor: pointer; display: grid; justify-items: center; gap: 10px; }
+.bw-bud-mono { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #fff, var(--bw-flower)); color: var(--i-ink); font: 400 38px/1 'Great Vibes', cursive; box-shadow: 0 0 0 6px color-mix(in srgb, var(--bw-leaf) 30%, transparent), 0 14px 30px -12px rgba(60, 20, 40, .4); animation: bw-breathe 2.4s ease-in-out infinite; }
+@keyframes bw-breathe { 50% { transform: scale(1.06); } }
+.bw-bud-tap { font: italic 400 18px var(--i-display); color: var(--i-muted); }
+.bw-bud:focus-visible .bw-bud-mono { outline: 2px solid var(--i-accent); outline-offset: 6px; }
+.bw-when { color: var(--i-ink); }
+@media (prefers-reduced-motion: reduce) { .fc-foil, .nl-stars, .bw-bud-mono { animation: none !important; } }

@@ -267,15 +267,22 @@ legend { font-weight: 600; padding: 0 6px; }
 .dpanel-body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: clamp(16px, 2vw, 28px); display: grid; justify-items: start; gap: 6px; text-shadow: 0 2px 14px rgba(0, 0, 0, .5); transition: transform .25s ease-out; }
 .dpanel.is-tilting .dpanel-body { transform: translate(calc(var(--mx, 0) * 12px), calc(var(--my, 0) * 10px)); }
 .dpanel-num { font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
-.dpanel h3 { font: 600 clamp(22px, 1.75vw, 34px)/1.05 'Cormorant Garamond', Georgia, serif; color: #fff; overflow-wrap: normal; word-break: normal; hyphens: none; }
+.dpanel h3 { font: 600 clamp(19px, 1.5vw, 34px)/1.05 'Cormorant Garamond', Georgia, serif; color: #fff; overflow-wrap: normal; word-break: normal; hyphens: none; }
 .dpanel:hover h3, .dpanel:focus-visible h3 { font-size: clamp(26px, 2.4vw, 38px); }
 .dpanel p { margin: 2px 0 10px; max-width: 34ch; font-size: 14.5px; color: rgba(255, 244, 236, .86); }
+.dpanel-list { list-style: none; margin: 4px 0 12px; padding: 0; display: grid; gap: 2px; }
+.dpanel-list a { display: inline-flex; min-height: 32px; align-items: center; color: #fff4ec; text-decoration: none; font-size: 15px; border-bottom: 1px solid transparent; }
+.dpanel-list a:hover, .dpanel-list a:focus-visible { color: var(--gold); border-bottom-color: var(--gold); }
+.dpanel-list span { color: var(--gold); margin-left: 4px; }
 .dpanel-btn { display: inline-flex; align-items: center; min-height: 42px; padding: 0 20px; border-radius: 6px; background: var(--gold); color: #2d1b36; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; text-shadow: none; white-space: nowrap; }
 .dpanel:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 .dpanels-hint { display: none; margin: -8px 0 0; font-size: 13px; color: var(--muted); }
 @media (hover: hover) and (min-width: 901px) {
   /* narrow panels show only the number and title; the hovered one widens and shows the rest */
-  .dpanel p, .dpanel-btn { opacity: 0; max-height: 0; overflow: hidden; margin: 0; transition: opacity .4s ease, max-height .6s ease; }
+  .dpanel p, .dpanel-btn, .dpanel-list { opacity: 0; max-height: 0; overflow: hidden; margin: 0; transition: opacity .4s ease, max-height .6s ease; }
+  .dpanel:hover .dpanel-list, .dpanel:focus-within .dpanel-list { opacity: 1; max-height: 200px; margin: 4px 0 12px; }
+  .dpanels .dpanel:focus-within { flex-grow: 3.2; }
+  .dpanel:focus-within .dpanel-btn { opacity: 1; max-height: 42px; }
   .dpanels:hover .dpanel { flex-grow: .7; }
   .dpanels .dpanel:hover, .dpanels .dpanel:focus-visible { flex-grow: 3.2; }
   .dpanel:hover p, .dpanel:focus-visible p { opacity: 1; max-height: 120px; margin: 2px 0 10px; }
@@ -294,3 +301,14 @@ legend { font-weight: 600; padding: 0 6px; }
   .dpanel { opacity: 1; transform: none; transition: none; }
   .dpanel-img, .dpanel-body { transition: none; }
 }
+
+/* customer design picker */
+.design-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.design-opt { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+.design-opt.current { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.design-opt-img { display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--surface-2); }
+.design-opt-img img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .5s ease; }
+.design-opt:hover .design-opt-img img { transform: scale(1.04); }
+.design-opt-body { padding: 14px; display: grid; gap: 8px; align-content: start; justify-items: start; }
+.design-opt-body h3 { font-size: 17px; }
+.design-opt-body p { margin: 0; }

@@ -12,6 +12,18 @@ export const DESIGNS = {
   'corporate-pass': lazy(() => import('./designs/CorporatePass.jsx')),
 };
 
+const STYLE_COMPONENTS = {
+  photo: lazy(() => import('./generic/PhotoStory.jsx')),
+  card: lazy(() => import('./generic/FoldCard.jsx')),
+  lights: lazy(() => import('./generic/NightLights.jsx')),
+  botanical: lazy(() => import('./generic/Botanical.jsx')),
+};
+
+// Finds the component for a design key, e.g. "birthday-lights" -> Night of Lights
+export function designFor(key) {
+  return DESIGNS[key] || STYLE_COMPONENTS[String(key).split('-').pop()];
+}
+
 export const SWATCH = {
   wedding: 'linear-gradient(135deg, #f3dcd8, #d98a95)',
   birthday: 'linear-gradient(135deg, #ffd84d, #ff4f8b)',

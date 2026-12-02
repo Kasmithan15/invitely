@@ -172,3 +172,61 @@ export function FloatingShapes({ accent, highlight }) {
     </group>
   );
 }
+
+// Glowing paper lanterns drifting upwards; `lit` fades their glow and halos in
+export function FloatingLanterns({ lit, glow = '#ffb35c', count = 34 }) {
+  const mesh = useRef();
+  const pts = useRef();
+  const reduce = useReducedMotion();
+  const items = useMemo(() => makeItems(count, 31, 8, 14, 6), [count]);
+  const geo = useMemo(() => new THREE.CylinderGeometry(0.22, 0.17, 0.46, 20, 1, false), []);
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: new THREE.Color(glow).multiplyScalar(0.55), emissive: new THREE.Color(glow), emissiveIntensity: 0.04, roughness: 0.7, toneMapped: false }), [glow]);
+  const halo = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d');
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)');
+    gr.addColorStop(0.3, 'rgba(255,255,255,.4)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  }, []);
+  const positions = useMemo(() => new Float32Array(count * 3), [count]);
+  const dummy = useMemo(() => new THREE.Object3D(), []);
+  const level = useRef(0);
+  useFrame((state, dt) => {
+    const t = state.clock.elapsedTime;
+    const step = reduce ? 0 : Math.min(dt, 0.05);
+    level.current += ((lit ? 1 : 0) - level.current) * Math.min(1, dt * 1.4);
+    mat.emissiveIntensity = 0.04 + level.current * 0.95;
+    if (pts.current) pts.current.material.opacity = level.current * 0.7;
+    items.forEach((p, i) => {
+      p.y += 0.35 * p.speed * step;
+      if (p.y > 7) p.y = -7;
+      const x = p.x + Math.sin(t * 0.4 + p.phase) * 0.35;
+      dummy.position.set(x, p.y, p.z);
+      dummy.rotation.set(Math.sin(t * 0.6 + p.phase) * 0.08, 0, Math.cos(t * 0.5 + p.phase) * 0.08);
+      dummy.scale.setScalar(p.s * 0.9);
+      dummy.updateMatrix();
+      mesh.current.setMatrixAt(i, dummy.matrix);
+      positions[i * 3] = x;
+      positions[i * 3 + 1] = p.y;
+      positions[i * 3 + 2] = p.z;
+    });
+    mesh.current.instanceMatrix.needsUpdate = true;
+    if (pts.current) pts.current.geometry.attributes.position.needsUpdate = true;
+  });
+  return (
+    <>
+      <instancedMesh ref={mesh} args={[geo, mat, count]} />
+      <points ref={pts}>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" count={count} array={positions} itemSize={3} />
+        </bufferGeometry>
+        <pointsMaterial map={halo} color={glow} size={2.6} transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} sizeAttenuation toneMapped={false} />
+      </points>
+    </>
+  );
+}

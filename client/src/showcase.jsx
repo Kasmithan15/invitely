@@ -7,30 +7,29 @@ import { TEMPLATES } from '../../server/src/templates.js';
 import InvitationView from './invitations/InvitationView.jsx';
 import './showcase.css';
 
-// One tab per design. The tab id is the category, plus "carnival" for the second wedding design.
-const TABS = [
-  ['wedding', 'wedding-royal', 'Wedding'],
-  ['engagement', 'engagement-ring', 'Engagement'],
-  ['birthday', 'birthday-balloons', 'Birthday'],
-  ['anniversary', 'anniversary-book', 'Anniversary'],
-  ['corporate', 'corporate-pass', 'Corporate'],
-];
-const designs = TABS.map(([id, key, label]) => ({ ...TEMPLATES.find((t) => t.key === key), tab: id, label }));
+// Event-type tabs, each with its designs. The address ends with #<design key>.
+const CATS = [['wedding', 'Wedding'], ['engagement', 'Engagement'], ['birthday', 'Birthday'], ['anniversary', 'Anniversary'], ['corporate', 'Corporate']];
+const COVER = { wedding: 'wedding-royal', engagement: 'engagement-ring', birthday: 'birthday-balloons', anniversary: 'anniversary-book', corporate: 'corporate-pass' };
+const live = TEMPLATES.filter((t) => t.active !== false);
+const byCat = Object.fromEntries(CATS.map(([c]) => [c, live.filter((t) => t.category === c).sort((a, b) => (a.key === COVER[c] ? -1 : b.key === COVER[c] ? 1 : 0))]));
+const OLD = { royal: 'wedding-royal', carnival: 'wedding-carnival', wedding: 'wedding-royal', engagement: 'engagement-ring', birthday: 'birthday-balloons', anniversary: 'anniversary-book', corporate: 'corporate-pass' };
 
 const fromHash = () => {
   const h = window.location.hash.slice(1);
-  return TABS.some(([id]) => id === h) ? h : 'wedding';
+  const key = OLD[h] || h;
+  return live.some((t) => t.key === key) ? key : 'wedding-royal';
 };
 
 function Showcase() {
-  const [cat, setCat] = useState(fromHash);
+  const [key, setKey] = useState(fromHash);
   const [replay, setReplay] = useState(0);
   useEffect(() => {
-    const on = () => setCat(fromHash());
+    const on = () => setKey(fromHash());
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
-  const t = designs.find((d) => d.tab === cat);
+  const t = live.find((d) => d.key === key);
+  const cat = t.category;
   const invitation = {
     event: { title: t.name, slug: `demo-${t.key}`, template_key: t.key, category: t.category, details: t.default_details, theme: t.default_theme, rsvp_deadline: null, rsvpOpen: true },
     guest: null,
@@ -41,16 +40,21 @@ function Showcase() {
       <header className="sc-bar">
         <b className="sc-name"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f0708f" /><path d="M6 11h20v13H6z" fill="#fff" /><path d="M6 11l10 8 10-8" fill="none" stroke="#2d1b36" strokeWidth="2.2" strokeLinejoin="round" /></svg>Invitely designs</b>
         <nav className="sc-tabs" aria-label="Invitation designs">
-          {designs.map((d) => (
-            <a key={d.key} href={`#${d.tab}`} className={d.tab === cat ? 'on' : ''} aria-current={d.tab === cat ? 'page' : undefined}>
-              {d.label}
+          {CATS.map(([c, label]) => (
+            <a key={c} href={`#${COVER[c]}`} className={c === cat ? 'on' : ''} aria-current={c === cat ? 'page' : undefined}>
+              {label}
             </a>
           ))}
         </nav>
         <button type="button" className="sc-replay" onClick={() => setReplay((r) => r + 1)}>Replay</button>
         {window.location.hostname.endsWith('github.io') && <a className="sc-admin" href="./app/">Admin panel</a>}
       </header>
-      <p className="sc-note">{t.name}: {t.description} Sample details; replies sent from this preview are not saved.</p>
+      <nav className="sc-designs" aria-label="Designs for this event">
+        {byCat[cat].map((d) => (
+          <a key={d.key} href={`#${d.key}`} className={d.key === key ? 'on' : ''} aria-current={d.key === key ? 'page' : undefined}>{d.name}</a>
+        ))}
+        <span className="sc-note">{t.description} Sample details; replies are not saved.</span>
+      </nav>
       <main className="sc-stage">
         <AnimatePresence mode="wait">
           <motion.div

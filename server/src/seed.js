@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { config } from './config.js';
 import { one, query } from './db.js';
-import { TEMPLATES } from './templates.js';
+import { FEATURED, TEMPLATES } from './templates.js';
 import { randomToken, slugify } from './util.js';
 
 // Runs at start-up. Safe to run repeatedly.
@@ -36,7 +36,7 @@ export async function seed() {
     `insert into users (name, email, phone, password_hash, role) values ('Demo Customer', 'demo@example.com', '+1 555 555 0101', $1, 'customer') returning id`,
     [await bcrypt.hash('Demo@12345', 10)],
   );
-  const templates = await query('select * from templates where is_active');
+  const templates = await query('select * from templates where key = any($1::text[])', [FEATURED]);
   const sample = [
     ['Priya Nair', 'attending', 2, 'Vegetarian', 'So happy for you both!'],
     ['Daniel Kim', 'attending', 1, '', ''],
