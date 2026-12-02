@@ -20,3 +20,5 @@ They are sample content for the "Royal Wedding" design; customers replace them w
 | site-party.jpg | https://unsplash.com/photos/a-group-of-people-celebrating-with-confetti-and-balloons-4SKNDU85KOw | Unsplash contributor |
 | royal-couple-art.jpg | Illustration supplied by the project owner as the Royal Wedding sample picture | (provided by project owner) |
 | site-heart.jpg | Illustration supplied by the project owner for the login page | (provided by project owner) |
+| royal-bouquet.jpg | https://unsplash.com/photos/0cfLnX9Tdlc | Unsplash contributor (bride holding bouquet) |
+| royal-roses.jpg | https://unsplash.com/photos/a-bouquet-of-pink-and-cream-roses-PpXRLcJ0gPE | Aniki Photos |
