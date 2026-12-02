@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { IS_DEMO } from '../api.js';
 import { homeFor, useAuth } from '../auth.jsx';
 import { Logo } from '../components/PortalLayout.jsx';
 
@@ -31,8 +30,6 @@ export default function Login() {
     }
   };
 
-  const fill = (e, p) => { setEmail(e); setPassword(p); };
-
   return (
     <div className="auth-page">
       <section className="auth-art">
@@ -59,13 +56,6 @@ export default function Login() {
           <label className="field">Password<input id="password" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
           {error && <p className="error" role="alert">{error}</p>}
           <button className="btn primary" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
-          {(import.meta.env.DEV || IS_DEMO) && (
-            <div className="demo-creds">
-              {IS_DEMO ? 'Demo accounts (tap to fill in):' : 'Demo accounts (local development only):'}<br />
-              Admin: <button type="button" onClick={() => fill('admin@example.com', 'Admin@12345')}>admin@example.com / Admin@12345</button><br />
-              Customer: <button type="button" onClick={() => fill('demo@example.com', 'Demo@12345')}>demo@example.com / Demo@12345</button>
-            </div>
-          )}
         </form>
       </section>
     </div>
