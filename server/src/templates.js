@@ -136,7 +136,7 @@ export const TEMPLATES = [
       contactName: 'Sharma family',
       contactPhone: '+1 555 555 0131',
     },
-    default_theme: { primary: '#5b1220', accent: '#d4a857', background: '#fbf5ea', petal: '#b3122e' },
+    default_theme: { primary: '#5b1220', accent: '#d4a857', background: '#fbf5ea', petal: '#b3122e', wall: '#efd3cc' },
   },
   {
     key: 'wedding-carnival',

@@ -11,7 +11,7 @@ import { previewSrc } from '../Home.jsx';
 const THEME_LABEL = {
   primary: 'Main colour', accent: 'Accent', background: 'Background', flower: 'Flowers', leaf: 'Leaves', ink: 'Text',
   balloon1: 'Balloon 1', balloon2: 'Balloon 2', balloon3: 'Balloon 3', stone: 'Gem stone', paper: 'Paper', highlight: 'Highlight',
-  blush: 'Blush', sage: 'Sage', outfit: 'Bride’s outfit', petal: 'Petals', rose: 'Rose', glow: 'Glow', bulb: 'Bulbs',
+  blush: 'Blush', sage: 'Sage', outfit: 'Bride’s outfit', petal: 'Petals', rose: 'Rose', glow: 'Glow', bulb: 'Bulbs', wall: 'Wall',
 };
 const isImage = (f) => f.type === 'image' || f.type === 'images';
 const filled = (v) => !(v == null || v === '' || (Array.isArray(v) && !v.length));

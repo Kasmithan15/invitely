@@ -73,17 +73,19 @@
 @media (prefers-reduced-motion: reduce) { .ry-tap { animation: none; } }
 
 /* ---------- wall-art opening ---------- */
-.ry-hero { background: #1a070c; }
+.ry-hero { background: var(--ry-wall, #efd3cc); }
 .ry-backdrop { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(28px) brightness(.62) saturate(1.1); }
 .ry-wall { position: absolute; inset: 0; z-index: 1;
   background:
     radial-gradient(circle at 50% 0%, transparent 0 0, transparent 1px),
     repeating-linear-gradient(90deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 64px),
-    radial-gradient(14px 20px at 32px 32px, rgba(212, 168, 87, .07) 0 60%, transparent 62%) 0 0 / 64px 64px,
-    linear-gradient(180deg, color-mix(in srgb, var(--ry-wine) 92%, #000), color-mix(in srgb, var(--ry-wine) 55%, #000)); }
-.ry-wall::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14%; background: linear-gradient(180deg, #3a1a12, #1d0b07); box-shadow: 0 -2px 0 rgba(212, 168, 87, .35); }
-.ry-spot { position: absolute; left: 50%; top: -10%; width: min(900px, 140%); height: 120%; translate: -50% 0;
-  background: radial-gradient(ellipse 40% 55% at 50% 38%, rgba(255, 226, 170, .34), rgba(255, 226, 170, .08) 55%, transparent 72%);
+    radial-gradient(14px 20px at 32px 32px, rgba(185, 140, 70, .16) 0 60%, transparent 62%) 0 0 / 64px 64px,
+    radial-gradient(90% 70% at 50% 35%, color-mix(in srgb, var(--ry-wall) 55%, #fff6ea), transparent 75%),
+    linear-gradient(180deg, color-mix(in srgb, var(--ry-wall) 85%, #fff), var(--ry-wall) 55%, color-mix(in srgb, var(--ry-wall) 80%, #8a5a50)); }
+/* champagne marble floor with a thin gold skirting line */
+.ry-wall::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14%; background: linear-gradient(180deg, #f4e7d6, #e2cdb2); box-shadow: 0 -3px 0 rgba(201, 163, 90, .7), 0 -14px 24px -10px rgba(120, 80, 60, .25); }
+.ry-spot { position: absolute; left: 50%; top: -10%; width: min(900px, 140%); height: 120%; translate: -50% 0; mix-blend-mode: soft-light;
+  background: radial-gradient(ellipse 40% 55% at 50% 38%, rgba(255, 250, 235, .95), rgba(255, 244, 220, .35) 55%, transparent 72%);
   clip-path: polygon(42% 0, 58% 0, 86% 100%, 14% 100%); }
 .ry-art-stage { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; perspective: 1400px; pointer-events: none; }
 .ry-art { all: unset; pointer-events: auto; position: relative; height: 100%; aspect-ratio: var(--ar, .5625); max-width: 100%; transform-style: preserve-3d; cursor: pointer; }

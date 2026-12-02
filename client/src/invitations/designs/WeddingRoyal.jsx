@@ -108,6 +108,7 @@ export default function WeddingRoyal({ invitation, onRsvp, preview, intro = true
     '--i-display': "'Cormorant Garamond', Georgia, serif",
     '--ry-wine': th.primary,
     '--ry-gold': th.accent,
+    '--ry-wall': th.wall || '#efd3cc',
   };
 
   return (
