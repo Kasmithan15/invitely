@@ -4,7 +4,7 @@
 // Each visitor gets their own copy of the data; nothing is shared or sent anywhere.
 import { FEATURED, TEMPLATES } from '../../../server/src/templates.js';
 
-const KEY = 'invitely-demo-db-v7';
+const KEY = 'invitely-demo-db-v8';
 const SESSION = 'invitely-demo-session';
 
 class ApiError extends Error {

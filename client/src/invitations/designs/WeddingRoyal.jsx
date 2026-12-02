@@ -1,35 +1,56 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useState } from 'react';
-import { Color } from 'three';
 import { formatDate, formatTime } from '../../api.js';
 import { Countdown, GuestInfo, RsvpForm, Schedule, Venue, imageUrl } from '../shared/index.jsx';
-import { PetalShower, Scene3D } from '../shared/three.jsx';
 import './royal.css';
 
-/* Royal Wedding: a photographic invitation.
-   Palace doors swing open in 3D onto a real photo of the couple, the camera glides in,
-   3D rose petals fall and the names appear in gold. Then a cross-fading photo gallery. */
+/* Royal Wedding: the couple's picture hangs as framed art on a spot-lit palace wall.
+   Tapping turns the frame to face the guest and the camera moves into the painting
+   until it fills the screen; then the names appear in gold. Then a cross-fading photo gallery. */
 
-function Doors({ initials, guestName, onOpen }) {
-  const [opening, setOpening] = useState(false);
+function WallArt({ src, alt, plaque, guestName, opened, onOpen }) {
   const reduce = useReducedMotion();
+  const [ratio, setRatio] = useState(9 / 16);
+  const [zooming, setZooming] = useState(false);
   const open = () => {
-    if (opening) return;
-    setOpening(true);
-    setTimeout(onOpen, reduce ? 0 : 1700);
+    if (zooming || opened) return;
+    setZooming(true);
+    setTimeout(onOpen, reduce ? 0 : 2300);
   };
-  const swing = { duration: reduce ? 0 : 1.6, ease: [0.55, 0, 0.25, 1] };
+  const live = zooming || opened;
+  const t = (s) => (reduce ? 0 : s);
   return (
-    <motion.div className="ry-doors" exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
-      <motion.div className="ry-door left" animate={{ rotateY: opening ? -112 : 0 }} transition={swing}><span className="ry-handle" /></motion.div>
-      <motion.div className="ry-door right" animate={{ rotateY: opening ? 112 : 0 }} transition={swing}><span className="ry-handle" /></motion.div>
-      <motion.button type="button" className="ry-seal" onClick={open} animate={{ scale: opening ? 0.6 : 1, opacity: opening ? 0 : 1 }} transition={{ duration: 0.4 }} aria-label="Open the invitation">
-        <span className="ry-mono">{initials}</span>
-      </motion.button>
-      <motion.p className="ry-tap" animate={{ opacity: opening ? 0 : 1 }}>
-        {guestName ? `Dear ${guestName}, tap to open` : 'Tap to open the doors'}
-      </motion.p>
-    </motion.div>
+    <>
+      {/* blurred copy fills the sides once the painting is full screen */}
+      <motion.img className="ry-backdrop" src={src} alt="" aria-hidden="true" initial={false} animate={{ opacity: live ? 1 : 0 }} transition={{ duration: t(1.6), delay: t(live ? 0.9 : 0) }} />
+      <motion.div className="ry-wall" initial={false} animate={{ opacity: live ? 0 : 1 }} transition={{ duration: t(1.2), delay: t(live ? 1 : 0) }} aria-hidden="true">
+        <span className="ry-spot" />
+      </motion.div>
+      <div className={`ry-art-stage${live ? '' : ' hanging'}`}>
+        <motion.button
+          type="button"
+          className="ry-art"
+          style={{ '--ar': ratio }}
+          onClick={open}
+          disabled={live}
+          aria-label={live ? alt : 'Open the invitation'}
+          initial={false}
+          animate={live
+            ? { scale: 1, rotateY: 0, rotateX: 0, y: '0%' }
+            : { scale: 0.5, rotateY: -16, rotateX: 4, y: '-7%' }}
+          transition={{ duration: t(2.2), ease: [0.65, 0, 0.25, 1] }}
+        >
+          <motion.span className="ry-frame" initial={false} animate={{ padding: live ? 0 : 16, borderRadius: live ? 0 : 4 }} transition={{ duration: t(1.4), delay: t(live ? 0.8 : 0) }}>
+            <img src={src} alt={alt} onLoad={(e) => { const { naturalWidth: w, naturalHeight: h } = e.currentTarget; if (w && h) setRatio(w / h); }} />
+            <motion.span className="ry-glass" aria-hidden="true" initial={false} animate={{ opacity: live ? 0 : 1 }} transition={{ duration: t(0.8) }} />
+          </motion.span>
+        </motion.button>
+      </div>
+      <motion.div className="ry-plaque" initial={false} animate={{ opacity: live ? 0 : 1, y: live ? 20 : 0 }} transition={{ duration: t(0.6) }}>
+        <b>{plaque}</b>
+        <span>{guestName ? `Dear ${guestName}, tap the painting` : 'Tap the painting to step inside'}</span>
+      </motion.div>
+    </>
   );
 }
 
@@ -70,7 +91,6 @@ export default function WeddingRoyal({ invitation, onRsvp, preview, intro = true
   const th = event.theme;
   const reduce = useReducedMotion();
   const [opened, setOpened] = useState(!intro);
-  const initials = `${(d.partner1 || '?')[0]}${(d.partner2 || '?')[0]}`;
   const date = d.date ? new Date(`${d.date}T00:00:00`) : null;
   const gallery = (d.gallery || []).filter(Boolean);
   const usesSamples = [d.heroPhoto, ...gallery].some((u) => String(u).startsWith('stock:'));
@@ -94,41 +114,35 @@ export default function WeddingRoyal({ invitation, onRsvp, preview, intro = true
     <div className="inv ry" style={vars}>
       <section className="ry-hero">
         {d.heroPhoto && (
-          <motion.img
-            className="ry-hero-img"
+          <WallArt
             src={imageUrl(d.heroPhoto)}
-            alt={`${names}`}
-            initial={{ scale: 1.25, y: '4%' }}
-            animate={opened ? { scale: 1.02, y: '0%' } : { scale: 1.25, y: '4%' }}
-            transition={{ duration: reduce ? 0 : 7, ease: [0.2, 0.6, 0.2, 1] }}
+            alt={names}
+            plaque={`${names}${date ? ` · ${date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}`}
+            guestName={invitation.guest?.name}
+            opened={opened}
+            onOpen={() => setOpened(true)}
           />
         )}
-        <div className="ry-shade" />
-        {opened && (
-          <Scene3D className="ry-3d" camera={{ position: [0, 0, 8], fov: 42 }}>
-            <PetalShower colors={[th.petal, `#${new Color(th.petal).offsetHSL(0, 0, -0.12).getHexString()}`, '#fff4ea', th.petal]} count={60} />
-          </Scene3D>
-        )}
+        {opened && <div className="ry-shade" />}
         {opened && (
           <div className="ry-title">
-            <motion.p className="ry-host" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : 1.4, duration: 0.8 }}>
+            <motion.p className="ry-host" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : 0.3, duration: 0.8 }}>
               {invitation.guest ? `Dear ${invitation.guest.name}, ${(d.hostLine || '').toLowerCase()}` : d.hostLine}
             </motion.p>
             <h1 className="ry-names" aria-label={names}>
               {names.split('').map((ch, n) => (
-                <motion.span key={n} aria-hidden="true" initial={{ opacity: 0, y: 24, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ delay: reduce ? 0 : 1.8 + n * 0.05, duration: 0.6 }}>
+                <motion.span key={n} aria-hidden="true" initial={{ opacity: 0, y: 24, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ delay: reduce ? 0 : 0.6 + n * 0.05, duration: 0.6 }}>
                   {ch === ' ' ? ' ' : ch}
                 </motion.span>
               ))}
             </h1>
-            <motion.div className="ry-date" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduce ? 0 : 2.6 + names.length * 0.05, duration: 0.8 }}>
+            <motion.div className="ry-date" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduce ? 0 : 1.2 + names.length * 0.05, duration: 0.8 }}>
               <span>{date?.toLocaleDateString(undefined, { weekday: 'long' })}</span>
               <b>{date?.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</b>
               <span>{d.time && formatTime(d.time)}{d.venueName && ` · ${d.venueName}`}</span>
             </motion.div>
           </div>
         )}
-        <AnimatePresence>{!opened && <Doors key="doors" initials={initials} guestName={invitation.guest?.name} onOpen={() => setOpened(true)} />}</AnimatePresence>
       </section>
 
       <section className="ry-invite">

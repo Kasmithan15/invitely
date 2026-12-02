@@ -18,3 +18,4 @@ They are sample content for the "Royal Wedding" design; customers replace them w
 | site-lights.jpg | https://unsplash.com/photos/clear-glass-chandelier-turned-on-during-nighttime-nroMmxBLQK4 | Christina Victoria Craft |
 | site-couple.jpg | https://unsplash.com/photos/newly-wed-couple-surrounded-by-people-throwing-confetti-pwJupDWJQ3s | Chris Dickens |
 | site-party.jpg | https://unsplash.com/photos/a-group-of-people-celebrating-with-confetti-and-balloons-4SKNDU85KOw | Unsplash contributor |
+| royal-couple-art.jpg | Illustration supplied by the project owner as the Royal Wedding sample picture | (provided by project owner) |

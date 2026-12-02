@@ -88,7 +88,7 @@ export const TEMPLATES = [
     key: 'wedding-royal',
     category: 'wedding',
     name: 'Royal Wedding',
-    description: 'Real photography: palace doors swing open onto the couple, the camera glides in, 3D rose petals fall and the names appear in gold.',
+    description: 'Your picture hangs as framed art on a spot-lit palace wall; tap and the camera moves into the painting, then the names appear in gold.',
     field_schema: [
       {
         group: 'Couple',
@@ -104,7 +104,7 @@ export const TEMPLATES = [
       {
         group: 'Photos',
         fields: [
-          { key: 'heroPhoto', label: 'Main photo (shown behind the palace doors)', type: 'image' },
+          { key: 'heroPhoto', label: 'Main picture (hangs as framed art, then fills the screen)', type: 'image' },
           { key: 'gallery', label: 'Our moments (photo gallery)', type: 'images' },
         ],
       },
@@ -119,8 +119,8 @@ export const TEMPLATES = [
       partner2: 'Diya',
       partner2Full: 'Diya Kapoor',
       message: 'request the pleasure of your company as we begin our journey together',
-      heroPhoto: 'stock:royal-hero',
-      gallery: ['stock:royal-hands', 'stock:royal-mehndi', 'stock:royal-venue'],
+      heroPhoto: 'stock:royal-couple-art',
+      gallery: ['stock:royal-hero', 'stock:royal-hands', 'stock:royal-mehndi', 'stock:royal-venue'],
       date: '2027-11-20',
       time: '18:00',
       venueName: 'The Royal Palace Gardens',

@@ -17,7 +17,7 @@ body { background: var(--sc-bg); color: var(--on-plum); font: 15px/1.5 Inter, sy
 .sc-replay:hover { background: color-mix(in srgb, var(--gold) 14%, transparent); }
 .sc-tabs a:focus-visible, .sc-replay:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .sc-designs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px max(4vw, 16px); background: var(--plum-2); }
-.sc-designs a { padding: 5px 12px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); color: var(--on-plum); text-decoration: none; font-size: 13px; white-space: nowrap; }
+.sc-designs a { flex-shrink: 0; padding: 5px 12px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); color: var(--on-plum); text-decoration: none; font-size: 13px; white-space: nowrap; }
 .sc-designs a:hover { border-color: var(--gold); }
 .sc-designs a.on { background: var(--gold); border-color: var(--gold); color: var(--plum); font-weight: 600; }
 .sc-designs a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
