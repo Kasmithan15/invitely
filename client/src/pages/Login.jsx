@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { IS_DEMO } from '../api.js';
 import { homeFor, useAuth } from '../auth.jsx';
+import FloatingPreviews from '../components/FloatingPreviews.jsx';
 import { Logo } from '../components/PortalLayout.jsx';
 
 export default function Login() {
@@ -36,8 +37,10 @@ export default function Login() {
   return (
     <div className="auth-page">
       <section className="auth-art">
-        <Link to="/" className="logo" style={{ padding: 0 }}><Logo /> Invitely</Link>
-        <div>
+        <span className="auth-photo" aria-hidden="true" />
+        <Link to="/" className="logo" style={{ padding: 0, position: 'relative', zIndex: 2 }}><Logo /> Invitely</Link>
+        <FloatingPreviews />
+        <div style={{ position: 'relative', zIndex: 2 }}>
           <h1>Invitations people remember.</h1>
           <p>Design once, reuse for every customer, share a unique link and watch the replies arrive.</p>
         </div>

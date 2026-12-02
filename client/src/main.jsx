@@ -9,7 +9,7 @@ import './styles/app.css';
 // Site photos as CSS variables (BASE_URL keeps them working on the GitHub Pages demo path too)
 // full address: a relative url() inside a CSS variable would resolve against the stylesheet folder
 const photo = (name) => `url("${new URL(`${import.meta.env.BASE_URL}stock/${name}.jpg`, window.location.href).href}")`;
-for (const [k, v] of Object.entries({ lights: 'site-lights', couple: 'site-couple', party: 'site-party', venue: 'royal-venue', hands: 'royal-hands' })) {
+for (const [k, v] of Object.entries({ lights: 'site-lights', couple: 'site-couple', heart: 'site-heart', party: 'site-party', venue: 'royal-venue', hands: 'royal-hands' })) {
   document.documentElement.style.setProperty(`--photo-${k}`, photo(v));
 }
 
