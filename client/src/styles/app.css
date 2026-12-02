@@ -312,3 +312,11 @@ legend { font-weight: 600; padding: 0 6px; }
 .design-opt-body { padding: 14px; display: grid; gap: 8px; align-content: start; justify-items: start; }
 .design-opt-body h3 { font-size: 17px; }
 .design-opt-body p { margin: 0; }
+
+/* gentle page entrance */
+/* "backwards" so nothing is left on the element afterwards (a leftover transform would trap fixed pop-ups) */
+.landing, .tp, .auth-page, .main > * { animation: page-in .6s cubic-bezier(.2, .7, .2, 1) backwards; }
+.main > *:nth-child(2) { animation-delay: .05s; }
+.main > *:nth-child(3) { animation-delay: .1s; }
+@keyframes page-in { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .landing, .tp, .auth-page, .main > * { animation: none; } }

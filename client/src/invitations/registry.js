@@ -17,6 +17,9 @@ const STYLE_COMPONENTS = {
   card: lazy(() => import('./generic/FoldCard.jsx')),
   lights: lazy(() => import('./generic/NightLights.jsx')),
   botanical: lazy(() => import('./generic/Botanical.jsx')),
+  scratch: lazy(() => import('./generic/ScratchReveal.jsx')),
+  mist: lazy(() => import('./generic/MistMirror.jsx')),
+  string: lazy(() => import('./generic/StringLights.jsx')),
 };
 
 // Finds the component for a design key, e.g. "birthday-lights" -> Night of Lights

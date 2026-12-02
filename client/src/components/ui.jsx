@@ -48,6 +48,7 @@ export function CopyLink({ link }) {
     <div className="linkbox">
       <code title={link}>{link}</code>
       <button className="btn sm" onClick={() => copyText(link)}>Copy</button>
+      <a className="btn sm" href={`https://wa.me/?text=${encodeURIComponent(`You're invited! ${link}`)}`} target="_blank" rel="noreferrer">WhatsApp</a>
       <a className="btn sm" href={link} target="_blank" rel="noreferrer">Open</a>
     </div>
   );

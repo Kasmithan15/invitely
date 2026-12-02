@@ -10,6 +10,7 @@ import NotFound from './pages/NotFound.jsx';
 // Invitation pages and portals are split into separate bundles so guests only download what they need.
 const Invitation = lazy(() => import('./pages/Invitation.jsx'));
 const TemplatePreview = lazy(() => import('./pages/TemplatePreview.jsx'));
+const TemplatesPage = lazy(() => import('./pages/Templates.jsx'));
 const AdminDashboard = lazy(() => import('./pages/admin/Dashboard.jsx'));
 const Customers = lazy(() => import('./pages/admin/Customers.jsx'));
 const Events = lazy(() => import('./pages/admin/Events.jsx'));
@@ -48,6 +49,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/i/:slug" element={<Invitation />} />
         <Route path="/preview/:key" element={<TemplatePreview />} />
+        <Route path="/templates" element={<TemplatesPage />} />
 
         <Route path="/admin" element={<RequireRole role="admin"><PortalLayout nav={adminNav} title="Admin" /></RequireRole>}>
           <Route index element={<AdminDashboard />} />

@@ -415,6 +415,21 @@ const STYLES = {
     description: 'A plum night sky full of glowing 3D lanterns that light up when the guest taps.',
     theme: { ink: '#f7eff9', accent: '#d8b26a', background: '#1c0f24', glow: '#ffb35c' },
   },
+  scratch: {
+    name: 'Scratch Reveal',
+    description: 'Interactive: guests scratch a gold-foil circle with a finger or the mouse to reveal the date, then confetti bursts.',
+    theme: { primary: '#2d1b36', accent: '#c9a35a', background: '#f6e9ee', rose: '#d6537a' },
+  },
+  mist: {
+    name: 'Misty Mirror',
+    description: 'Interactive: your photo waits behind frosted glass with water droplets; guests wipe the mist away to reveal it.',
+    theme: { primary: '#2d1b36', accent: '#d8b26a', background: '#faf5f7' },
+  },
+  string: {
+    name: 'String Lights',
+    description: 'Interactive: guests pull a cord and strings of fairy lights switch on bulb by bulb over a night courtyard.',
+    theme: { ink: '#f7eff9', accent: '#d8b26a', background: '#1c0f24', bulb: '#ffc46b' },
+  },
   botanical: {
     name: 'Botanical Wreath',
     description: 'A blush and sage wreath of leaves and blooms grows around the names.',
@@ -423,6 +438,7 @@ const STYLES = {
 };
 
 const PHOTOS = {
+  wedding: { heroPhoto: 'stock:royal-hero', gallery: ['stock:royal-hands', 'stock:royal-venue'] },
   engagement: { heroPhoto: 'stock:royal-mehndi', gallery: ['stock:royal-hands', 'stock:royal-venue'] },
   birthday: { heroPhoto: 'stock:birthday-hero', gallery: ['stock:birthday-candles'] },
   anniversary: { heroPhoto: 'stock:anniversary-hero', gallery: ['stock:anniversary-couch'] },
@@ -430,12 +446,13 @@ const PHOTOS = {
 };
 
 const PLAN = {
-  wedding: ['card'],
-  engagement: ['photo', 'card', 'lights'],
-  birthday: ['photo', 'lights', 'card'],
-  anniversary: ['photo', 'card', 'botanical'],
-  corporate: ['photo', 'card', 'lights'],
+  wedding: ['card', 'scratch', 'mist'],
+  engagement: ['photo', 'card', 'lights', 'scratch', 'mist'],
+  birthday: ['photo', 'lights', 'card', 'scratch', 'string'],
+  anniversary: ['photo', 'card', 'botanical', 'mist', 'string'],
+  corporate: ['photo', 'card', 'lights', 'string'],
 };
+const WITH_PHOTOS = ['photo', 'mist'];
 
 const photoFields = {
   group: 'Photos',
@@ -454,8 +471,8 @@ for (const [category, styles] of Object.entries(PLAN)) {
       category,
       name: st.name,
       description: st.description,
-      field_schema: style === 'photo' ? [...base.field_schema, photoFields] : base.field_schema,
-      default_details: style === 'photo' ? { ...base.default_details, ...PHOTOS[category] } : { ...base.default_details },
+      field_schema: WITH_PHOTOS.includes(style) ? [...base.field_schema, photoFields] : base.field_schema,
+      default_details: WITH_PHOTOS.includes(style) ? { ...base.default_details, ...PHOTOS[category] } : { ...base.default_details },
       default_theme: { ...st.theme },
     });
   }

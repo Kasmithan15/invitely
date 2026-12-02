@@ -86,7 +86,7 @@ function DesignPanels({ groups }) {
                 <li key={t.key}><Link to={`/preview/${t.key}`}>{t.name}<span aria-hidden="true"> →</span></Link></li>
               ))}
             </ul>
-            <Link to={`/preview/${designs[0].key}`} className="dpanel-btn">Open live demo</Link>
+            <Link to={`/templates?event=${cat}`} className="dpanel-btn">See all {designs.length} designs</Link>
           </div>
         </div>
       ))}
@@ -108,7 +108,10 @@ export default function Home() {
       <header className="land-top">
         <nav className="land-nav">
           <Link to="/" className="logo"><Logo /> Invitely</Link>
-          <Link to={portal} className="btn primary">{user ? 'Open my portal' : 'Log in'}</Link>
+          <div className="row">
+            <Link to="/templates" className="tp-navlink" style={{ color: '#f7eff9', textDecoration: 'none', fontWeight: 500 }}>Templates</Link>
+            <Link to={portal} className="btn primary">{user ? 'Open my portal' : 'Log in'}</Link>
+          </div>
         </nav>
         <section className="land-hero">
           <div className="land-copy">
@@ -116,7 +119,7 @@ export default function Home() {
             <p>Weddings, birthdays, engagements, anniversaries and corporate events. Each invitation gets its own link, guests reply in seconds, and hosts see every response live.</p>
             <div className="row">
               <Link to={portal} className="btn primary">{user ? 'Go to portal' : 'Log in to start'}</Link>
-              <button type="button" className="btn gold" onClick={() => document.getElementById('designs')?.scrollIntoView({ behavior: 'smooth' })}>See the designs</button>
+              <Link to="/templates" className="btn gold">Browse all templates</Link>
             </div>
           </div>
           <div className="fan" aria-label="Invitation designs">

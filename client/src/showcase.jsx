@@ -47,6 +47,7 @@ function Showcase() {
           ))}
         </nav>
         <button type="button" className="sc-replay" onClick={() => setReplay((r) => r + 1)}>Replay</button>
+        {window.location.hostname.endsWith('github.io') && <a className="sc-admin" href="./app/#/templates">All templates</a>}
         {window.location.hostname.endsWith('github.io') && <a className="sc-admin" href="./app/">Admin panel</a>}
       </header>
       <nav className="sc-designs" aria-label="Designs for this event">
