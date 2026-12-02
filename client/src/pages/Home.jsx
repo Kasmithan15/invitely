@@ -27,6 +27,65 @@ const STEPS = [
   ['Hosts follow along', 'Customers log in to see the live headcount, charts, updates and a CSV export.'],
 ];
 
+const stock = (name) => `${import.meta.env.BASE_URL}stock/${name}.jpg`;
+
+const STORIES = [
+  {
+    photo: 'royal-venue', kicker: 'Designs that move',
+    title: 'Invitations guests remember opening',
+    text: 'A painting that swings on a wall and fills the screen, an envelope that unseals itself, lanterns that light up when tapped, a mirror guests wipe clear. Every design has its own opening, and the page sinks and rises as guests scroll.',
+    points: ['Animated and 3D openings', 'Works on any phone, no app to install', 'Respects “reduce motion” settings'],
+  },
+  {
+    photo: 'royal-bouquet', kicker: 'Edit without code',
+    title: 'Change a word, see it instantly',
+    text: 'Hosts type names, dates, venue, schedule and dress code on one side, and a live phone preview on the other jumps to the part they are editing. Colours, photos and even the whole design can be switched without losing anything typed.',
+    points: ['Live preview that follows each field', 'Your own photos, or ours to start', 'Preview as a guest before sharing'],
+  },
+  {
+    photo: 'site-party', kicker: 'Replies in real time',
+    title: 'Know exactly who is coming',
+    text: 'Guests answer attending, maybe or can’t make it, with party size and dietary needs. Hosts see the headcount, charts and every update as it arrives, and can download the full list for the caterer.',
+    points: ['Personal links with the guest’s name', 'Live headcount and charts', 'CSV export in one click'],
+  },
+  {
+    photo: 'royal-mehndi', kicker: 'For every family',
+    title: 'Made to suit every faith and culture',
+    text: 'No religious symbols are built in, so each family adds the words and blessings that matter to them. Every event type has its own fields: ceremonies for weddings, the age for birthdays, the agenda for corporate events.',
+    points: ['Weddings, engagements, birthdays, anniversaries, corporate', 'At least four designs for each', 'Your colours, your words'],
+  },
+];
+
+const ROLES = [
+  ['Admin', 'Runs the platform', 'Adds customers, creates invitations from any design, manages the photo library and sees every action in the activity log.'],
+  ['Host', 'Owns the invitation', 'Logs in to edit details with a live preview, publish and share, and follow every reply, chart and update.'],
+  ['Guest', 'Just opens the link', 'No account or password. Opens the invitation, replies in seconds and can change the answer later from the same link.'],
+];
+
+const FAQ = [
+  ['Do guests need to create an account?', 'No. Guests only open the link. Only hosts and admins log in, so replying takes a few seconds.'],
+  ['Can a host change the invitation after sharing it?', 'Yes. Every saved change shows straight away on the same link, so nobody needs a new one.'],
+  ['Can the same design be used by many customers?', 'Yes. Designs are reusable templates. Each customer gets their own copy with their own names, photos and colours.'],
+  ['Are the links private?', 'Each invitation has a unique, hard-to-guess link, and personal guest links carry a private code. Drafts can’t be opened until they are published.'],
+  ['Which devices does it work on?', 'Any modern phone, tablet or computer browser. The designs are built mobile-first.'],
+];
+
+/* Adds "is-in" to elements with .rv as they scroll into view (fade and lift in). */
+function useReveal(root) {
+  useEffect(() => {
+    const els = [...(root.current?.querySelectorAll('.rv') || [])];
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      els.forEach((e) => e.classList.add('is-in'));
+      return undefined;
+    }
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+    }), { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, [root]);
+}
+
 /* Design panels in the style of the Zinorah department panels:
    tall photo panels that swing in from the side in 3D as they scroll into view,
    tilt towards the pointer (photo and text at different depths) with a soft cream light,
@@ -104,6 +163,8 @@ export default function Home() {
   const fan = [templates[1], templates[3], templates[0], templates[2], templates[4]].filter(Boolean);
   const portal = user ? homeFor(user.role) : '/login';
   const top = useRef(null);
+  const after = useRef(null);
+  useReveal(after);
   useSink(top); // the dark top sinks back while the page below rises over it
 
   return (
@@ -139,7 +200,7 @@ export default function Home() {
         </section>
       </header>
 
-      <div className="land-after">
+      <div className="land-after" ref={after}>
         <section className="land-section" id="designs">
           <div>
             <h2>{all.length || 20} designs for {byCat.length || 5} kinds of events</h2>
@@ -149,15 +210,97 @@ export default function Home() {
           <p className="dpanels-hint">Swipe to see every event type →</p>
         </section>
 
+        <section className="land-stats" aria-label="Invitely in numbers">
+          {[[all.length || 29, 'invitation designs'], [byCat.length || 5, 'kinds of events'], ['0', 'apps for guests to install'], ['1', 'link per invitation']].map(([n, l], i) => (
+            <p key={l} className="rv" style={{ '--d': `${i * 0.08}s` }}><b>{n}</b><span>{l}</span></p>
+          ))}
+        </section>
+
+        <section className="land-stories">
+          {STORIES.map((st, i) => (
+            <article key={st.title} className={`story${i % 2 ? ' flip' : ''}`}>
+              <div className="story-photo rv">
+                <img src={stock(st.photo)} alt="" loading="lazy" />
+              </div>
+              <div className="story-copy rv" style={{ '--d': '.12s' }}>
+                <span className="story-kicker">{String(i + 1).padStart(2, '0')} · {st.kicker}</span>
+                <h2>{st.title}</h2>
+                <p>{st.text}</p>
+                <ul>{st.points.map((pt) => <li key={pt}>{pt}</li>)}</ul>
+              </div>
+            </article>
+          ))}
+        </section>
+
+        <section className="land-section land-roles">
+          <div className="rv">
+            <h2>One platform, three kinds of people</h2>
+            <p className="muted">Everyone sees only what they need.</p>
+          </div>
+          <div className="roles">
+            {ROLES.map(([who, sub, text], i) => (
+              <div key={who} className="role rv" style={{ '--d': `${i * 0.1}s` }}>
+                <span className="role-num">{String(i + 1).padStart(2, '0')}</span>
+                <h3>{who}</h3>
+                <b>{sub}</b>
+                <p className="muted">{text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
         <section className="land-section">
-          <h2>How it works</h2>
-          <ol className="steps">
-            {STEPS.map(([title, text]) => (
-              <li key={title}><b>{title}</b><span className="muted">{text}</span></li>
+          <h2 className="rv">How it works</h2>
+          <ol className="timeline">
+            {STEPS.map(([title, text], i) => (
+              <li key={title} className="rv" style={{ '--d': `${i * 0.1}s` }}><b>{title}</b><span className="muted">{text}</span></li>
             ))}
           </ol>
         </section>
-        <footer className="footer">Invitely · E-Invitation Management System</footer>
+
+        <section className="land-section land-faq">
+          <div className="rv">
+            <h2>Questions hosts ask</h2>
+            <p className="muted">Short answers to the things people ask before they send their first invitation.</p>
+          </div>
+          <div className="faq rv">
+            {FAQ.map(([q, a]) => (
+              <details key={q}>
+                <summary>{q}</summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section className="land-cta">
+          <div className="rv">
+            <h2>Ready to send your first invitation?</h2>
+            <p>Pick a design, add your details and share one link. Your guests do the rest.</p>
+            <div className="row">
+              <Link to={portal} className="btn primary">{user ? 'Go to portal' : 'Log in to start'}</Link>
+              <Link to="/templates" className="btn gold">Browse all templates</Link>
+            </div>
+          </div>
+        </section>
+
+        <footer className="land-foot">
+          <div>
+            <Link to="/" className="logo"><Logo /> Invitely</Link>
+            <p className="muted">Animated e-invitations for weddings, engagements, birthdays, anniversaries and corporate events.</p>
+          </div>
+          <nav aria-label="Footer">
+            <b>Explore</b>
+            <Link to="/templates">All templates</Link>
+            <a href="#designs">Designs by event</a>
+            <Link to={portal}>{user ? 'My portal' : 'Log in'}</Link>
+          </nav>
+          <nav aria-label="Events">
+            <b>Events</b>
+            {CATS.map((c) => <Link key={c} to={`/templates?event=${c}`}>{CATEGORY_LABEL[c]}</Link>)}
+          </nav>
+          <p className="land-copy-note">Invitely · E-Invitation Management System</p>
+        </footer>
       </div>
     </div>
   );
