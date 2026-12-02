@@ -320,3 +320,13 @@ legend { font-weight: 600; padding: 0 6px; }
 .main > *:nth-child(3) { animation-delay: .1s; }
 @keyframes page-in { from { opacity: 0; transform: translateY(14px); } }
 @media (prefers-reduced-motion: reduce) { .landing, .tp, .auth-page, .main > * { animation: none; } }
+
+/* customer editor: design strip */
+.ce-designs { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+.ce-design { all: unset; flex: 0 0 104px; display: grid; gap: 6px; cursor: pointer; text-align: center; font-size: 12.5px; font-weight: 500; color: var(--ink); }
+.ce-design img { width: 104px; height: 140px; object-fit: cover; object-position: top; border-radius: 10px; border: 2px solid var(--line); transition: border-color .2s, transform .2s; }
+.ce-design:hover img { transform: translateY(-2px); }
+.ce-design.on img { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.ce-design.on span { color: var(--accent); font-weight: 700; }
+.ce-design:focus-visible img { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ce-savebar { position: sticky; bottom: 0; background: var(--bg); padding: 12px 0; z-index: 2; }

@@ -38,7 +38,8 @@
 .fc-face.front { transform: rotateY(0deg) translateZ(1px); background-color: color-mix(in srgb, var(--fc-paper) 92%, var(--fc-rose)); box-shadow: 0 30px 50px -28px rgba(45, 27, 54, .6); }
 .fc-face.back { transform: rotateY(180deg) translateZ(1px); }
 .fc-border { position: absolute; inset: 14px; border: 1px solid var(--i-accent); border-radius: 3px; box-shadow: inset 0 0 0 4px var(--fc-paper), inset 0 0 0 5px color-mix(in srgb, var(--i-accent) 55%, transparent); pointer-events: none; }
-.fc-mono { font: 400 clamp(54px, 14cqw, 76px)/1 'Great Vibes', cursive; }
+.fc-mono { font: 400 clamp(54px, 14cqw, 76px)/1.15 'Great Vibes', cursive; padding: 0 .25em; }
+.fc-foil.script { padding: 0 .2em; }
 .fc-cover-text { margin: 0; font: 500 12px var(--i-font); letter-spacing: .22em; text-transform: uppercase; color: var(--i-muted); max-width: 22ch; }
 .fc-inside-note { margin: 0; font: italic 400 19px/1.45 var(--i-display); color: var(--i-ink); max-width: 22ch; }
 /* Safari: show the right face of the cover by state, halfway through the turn */

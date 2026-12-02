@@ -25,7 +25,7 @@ export default function DesignPicker({ base, onChanged }) {
   };
   return (
     <div className="stack">
-      <p className="muted" style={{ margin: 0 }}>Pick the look you like. Your names, dates, schedule and photos stay the same; only the design changes. Your invitation link stays the same too.</p>
+      <p className="muted" style={{ margin: 0 }}>To change names, dates and colours with a live preview, use <b>Edit invitation</b> at the top. Pick the look you like. Your names, dates, schedule and photos stay the same; only the design changes. Your invitation link stays the same too.</p>
       <div className="design-pick">
         {data.designs.map((d) => {
           const current = d.id === data.current;

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api, CATEGORY_LABEL, downloadCsv, formatDate } from '../api.js';
 import DesignPicker from '../components/DesignPicker.jsx';
@@ -16,7 +16,8 @@ export default function EventInsights({ scope }) {
   const summary = useLoad(() => api.get(base), [base]);
   const rsvps = useLoad(() => api.get(`${base}/rsvps`), [base]);
   const guests = useLoad(() => api.get(`${base}/guests`), [base]);
-  const [tab, setTab] = useState('replies');
+  const location = useLocation();
+  const [tab, setTab] = useState(location.state?.tab || 'replies');
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState('');
   const [guest, setGuest] = useState({ name: '', email: '', phone: '' });
@@ -80,6 +81,7 @@ export default function EventInsights({ scope }) {
         </div>
         <div className="row">
           {scope === 'admin' && <Link className="btn" to={`/admin/events/${event.id}/edit`}>Edit</Link>}
+          {scope === 'me' && <Link className="btn primary" to={`/portal/events/${event.id}/edit`}>Edit invitation</Link>}
           <button className="btn" onClick={() => downloadCsv(`${base}/rsvps.csv`).catch((e) => toast(e.message))}>Download CSV</button>
         </div>
       </div>

@@ -348,7 +348,7 @@ function customer(db, parts, method, body, query = new URLSearchParams()) {
   if (parts[0] === 'events' && parts[2] === 'designs') {
     const e = findEvent(db, user, parts[1]);
     const cat = db.templates.find((x) => x.id === e.template_id).category;
-    return { current: e.template_id, designs: db.templates.filter((x) => x.category === cat && (x.is_active || x.id === e.template_id)).map(({ id, key, name, description }) => ({ id, key, name, description })) };
+    return { current: e.template_id, designs: db.templates.filter((x) => x.category === cat && (x.is_active || x.id === e.template_id)).map(({ id, key, name, description, default_theme, default_details }) => ({ id, key, name, description, default_theme, default_details })) };
   }
   if (parts[0] === 'events' && parts[2] === 'design' && method === 'PATCH') {
     const e = findEvent(db, user, parts[1]);
@@ -362,6 +362,24 @@ function customer(db, parts, method, body, query = new URLSearchParams()) {
     }
     Object.assign(e, { template_id: t.id, details: cleanDetails(t.field_schema, merged), theme: { ...t.default_theme }, updated_at: now() });
     log(db, { actor: user, action: 'invitation', eventId: e.id, message: `${user.name} changed the design to ${t.name}` });
+    save();
+    return { event: eventView(db, e) };
+  }
+  if (parts[0] === 'events' && parts[2] === 'form') {
+    const e = findEvent(db, user, parts[1]);
+    const t = db.templates.find((x) => x.id === e.template_id);
+    return { event: eventView(db, e), schema: t.field_schema, defaultTheme: t.default_theme };
+  }
+  if (parts[0] === 'events' && parts[2] === 'details' && method === 'PATCH') {
+    const e = findEvent(db, user, parts[1]);
+    const t = db.templates.find((x) => x.id === e.template_id);
+    if (!body.details || typeof body.details !== 'object') fail(400, 'details: send the invitation details');
+    const incoming = { ...body.details };
+    for (const f of fieldsOf(t.field_schema).filter((f2) => f2.type === 'image' || f2.type === 'images')) incoming[f.key] = e.details[f.key];
+    e.details = cleanDetails(t.field_schema, incoming, e.status === 'published');
+    e.theme = Object.fromEntries(Object.keys(t.default_theme).map((k) => [k, /^#[0-9a-f]{6}$/i.test(body.theme?.[k] || '') ? body.theme[k] : (e.theme[k] || t.default_theme[k])]));
+    e.updated_at = now();
+    log(db, { actor: user, action: 'invitation', eventId: e.id, message: `${user.name} updated the invitation details` });
     save();
     return { event: eventView(db, e) };
   }

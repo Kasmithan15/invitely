@@ -280,3 +280,27 @@ describe('customers choose their design', () => {
     await a.patch(`/api/me/events/${ids.event_a}/design`).send({ templateId: birthday.id }).expect(400);
   });
 });
+
+describe('customers edit their invitation details', () => {
+  it('returns the form for the design and saves new names and dates', async () => {
+    const a = await login('a@test.com', 'NewPassword1!');
+    const form = await a.get(`/api/me/events/${ids.event_a}/form`);
+    expect(form.body.schema.length).toBeGreaterThan(0);
+    const details = { ...form.body.event.details, partner1: 'Nila', partner2: 'Arun', date: '2031-02-14', photo: 'https://evil.example/x.png' };
+    const res = await a.patch(`/api/me/events/${ids.event_a}/details`).send({ details, theme: { primary: '#112233' } });
+    expect(res.status).toBe(200);
+    expect(res.body.event.details).toMatchObject({ partner1: 'Nila', partner2: 'Arun', date: '2031-02-14' });
+    expect(res.body.event.details.photo).not.toBe('https://evil.example/x.png'); // photos only via the Photos tab
+    expect(res.body.event.theme.primary).toBe('#112233');
+    const pub = await request(app).get(`/api/public/invitations/${ids.slug_a}`);
+    expect(pub.body.event.details.partner1).toBe('Nila');
+  });
+
+  it('keeps required fields on a published invitation and blocks other customers', async () => {
+    const a = await login('a@test.com', 'NewPassword1!');
+    const form = await a.get(`/api/me/events/${ids.event_a}/form`);
+    await a.patch(`/api/me/events/${ids.event_a}/details`).send({ details: { ...form.body.event.details, partner1: '' } }).expect(400);
+    const b = await login('b@test.com', 'Password1!');
+    await b.patch(`/api/me/events/${ids.event_a}/details`).send({ details: { partner1: 'X' } }).expect(404);
+  });
+});

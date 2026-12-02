@@ -3,7 +3,7 @@ import multer from 'multer';
 import { logActivity } from '../activity.js';
 import { requireRole } from '../auth.js';
 import { one, query } from '../db.js';
-import { cleanDetails, fieldsOf } from '../details.js';
+import { cleanDetails, cleanTheme, fieldsOf } from '../details.js';
 import { findEventFor, insightsRouter, publicLink } from '../insights.js';
 import { saveImage } from '../storage.js';
 import { HttpError, assertUuid } from '../util.js';
@@ -105,7 +105,7 @@ router.delete('/events/:id/photos/:key', async (req, res) => {
 router.get('/events/:id/designs', async (req, res) => {
   const event = await findEventFor(req.user, req.params.id);
   const designs = await query(
-    `select id, key, name, description from templates where category = $1 and (is_active or id = $2) order by created_at, name`,
+    `select id, key, name, description, default_theme, default_details from templates where category = $1 and (is_active or id = $2) order by created_at, name`,
     [event.category, event.template_id],
   );
   res.json({ current: event.template_id, designs });
@@ -127,6 +127,34 @@ router.patch('/events/:id/design', async (req, res) => {
   await query('update events set template_id = $1, details = $2::jsonb, theme = $3::jsonb, updated_at = now() where id = $4',
     [t.id, JSON.stringify(details), JSON.stringify(t.default_theme), event.id]);
   await logActivity({ actor: req.user, action: 'invitation', eventId: event.id, message: `${req.user.name} changed the design to ${t.name}` });
+  res.json({ event: await findEventFor(req.user, event.id) });
+});
+
+/* ---------- details: customers edit names, dates, venue, schedule and colours themselves ---------- */
+
+const isImage = (f) => f.type === 'image' || f.type === 'images';
+
+router.get('/events/:id/form', async (req, res) => {
+  const event = await findEventFor(req.user, req.params.id);
+  const t = await one('select field_schema, default_theme from templates where id = $1', [event.template_id]);
+  res.json({ event, schema: t.field_schema, defaultTheme: t.default_theme });
+});
+
+router.patch('/events/:id/details', async (req, res) => {
+  const event = await findEventFor(req.user, req.params.id);
+  const body = req.body || {};
+  if (typeof body.details !== 'object' || body.details === null || Array.isArray(body.details)) {
+    throw new HttpError(400, 'details: send the invitation details');
+  }
+  const t = await one('select field_schema, default_theme from templates where id = $1', [event.template_id]);
+  // photos are managed in the Photos tab, so keep the current ones whatever is sent here
+  const incoming = { ...body.details };
+  for (const f of fieldsOf(t.field_schema).filter(isImage)) incoming[f.key] = event.details[f.key];
+  const details = cleanDetails(t.field_schema, incoming, { requireAll: event.status === 'published' });
+  const theme = cleanTheme(t.default_theme, body.theme || event.theme);
+  await query('update events set details = $1::jsonb, theme = $2::jsonb, updated_at = now() where id = $3',
+    [JSON.stringify(details), JSON.stringify(theme), event.id]);
+  await logActivity({ actor: req.user, action: 'invitation', eventId: event.id, message: `${req.user.name} updated the invitation details` });
   res.json({ event: await findEventFor(req.user, event.id) });
 });
 

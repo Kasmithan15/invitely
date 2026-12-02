@@ -33,6 +33,7 @@ export default function MyEvents() {
               <div><b>{e.headcount}</b><span>people coming</span></div>
               <div><b>{e.responses}</b><span>replies</span></div>
             </div>
+            <span className="small" style={{ color: 'var(--accent)', fontWeight: 600 }}>Open · Edit invitation →</span>
           </Link>
         ))}
       </div>
