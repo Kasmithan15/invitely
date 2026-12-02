@@ -365,6 +365,17 @@ function customer(db, parts, method, body, query = new URLSearchParams()) {
     save();
     return { event: eventView(db, e) };
   }
+  if (parts[0] === 'events' && parts[2] === 'status' && method === 'PATCH') {
+    const e = findEvent(db, user, parts[1]);
+    if (!['draft', 'published', 'closed'].includes(body.status)) fail(400, 'status: choose draft, published or closed');
+    if (body.status === 'published') cleanDetails(db.templates.find((x) => x.id === e.template_id).field_schema, e.details, true);
+    e.status = body.status;
+    e.updated_at = now();
+    const words = { published: 'published the invitation', closed: 'closed replies', draft: 'took the invitation offline' };
+    log(db, { actor: user, action: 'invitation', eventId: e.id, message: `${user.name} ${words[body.status]}` });
+    save();
+    return { event: eventView(db, e) };
+  }
   if (parts[0] === 'events' && parts[2] === 'form') {
     const e = findEvent(db, user, parts[1]);
     const t = db.templates.find((x) => x.id === e.template_id);

@@ -158,6 +158,22 @@ router.patch('/events/:id/details', async (req, res) => {
   res.json({ event: await findEventFor(req.user, event.id) });
 });
 
+/* ---------- status: customers publish their invitation, or close replies ---------- */
+
+router.patch('/events/:id/status', async (req, res) => {
+  const event = await findEventFor(req.user, req.params.id);
+  const status = String(req.body?.status || '');
+  if (!['draft', 'published', 'closed'].includes(status)) throw new HttpError(400, 'status: choose draft, published or closed');
+  if (status === 'published') {
+    const t = await one('select field_schema from templates where id = $1', [event.template_id]);
+    cleanDetails(t.field_schema, event.details, { requireAll: true }); // throws if something required is missing
+  }
+  await query('update events set status = $1, updated_at = now() where id = $2', [status, event.id]);
+  const words = { published: 'published the invitation', closed: 'closed replies', draft: 'took the invitation offline' };
+  await logActivity({ actor: req.user, action: 'invitation', eventId: event.id, message: `${req.user.name} ${words[status]}` });
+  res.json({ event: await findEventFor(req.user, event.id) });
+});
+
 router.use('/events', insightsRouter());
 
 export default router;

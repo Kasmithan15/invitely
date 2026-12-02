@@ -12,9 +12,10 @@ export default function MyEvents() {
   const events = data?.events || [];
   return (
     <>
-      <div className="page-head">
-        <div><h1>Hello, {user.name.split(' ')[0]}</h1><p>Your invitations and how many guests are coming.</p></div>
-      </div>
+      <section className="welcome">
+        <h1>Hello, {user.name.split(' ')[0]}</h1>
+        <p>Your invitations, how many guests are coming, and everything that changed. Open an invitation to edit it, preview it as a guest, or share it.</p>
+      </section>
       {error && <p className="error">{error}</p>}
       {data && events.length === 0 && <div className="card empty">You don’t have any invitations yet. Your organiser will add them here.</div>}
       <div className="cards">

@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api, CATEGORY_LABEL, downloadCsv, formatDate } from '../api.js';
 import DesignPicker from '../components/DesignPicker.jsx';
+import SharePanel from '../components/SharePanel.jsx';
 import PhotoManager from '../components/PhotoManager.jsx';
 import { CopyLink, copyText, toast, useLoad } from '../components/ui.jsx';
 
@@ -22,6 +23,8 @@ export default function EventInsights({ scope }) {
   const [filter, setFilter] = useState('');
   const [guest, setGuest] = useState({ name: '', email: '', phone: '' });
   const [guestError, setGuestError] = useState('');
+  const [share, setShare] = useState(false);
+  const [statusBusy, setStatusBusy] = useState(false);
 
   const timeline = useMemo(() => {
     let total = 0;
@@ -34,6 +37,19 @@ export default function EventInsights({ scope }) {
   if (summary.error) return <p className="error">{summary.error}</p>;
   if (!summary.data) return <div className="page-loading">Loading…</div>;
   const { event, stats } = summary.data;
+  const setStatus = async (status) => {
+    setStatusBusy(true);
+    try {
+      await api.patch(`${base}/status`, { status });
+      toast(status === 'published' ? 'Your invitation is live. Share the link with your guests.' : status === 'closed' ? 'Replies are closed' : 'Your invitation is offline');
+      summary.reload();
+      if (status === 'published') setShare(true);
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      setStatusBusy(false);
+    }
+  };
 
   const pie = [
     { name: 'Attending', key: 'attending', value: stats.attending },
@@ -81,12 +97,29 @@ export default function EventInsights({ scope }) {
         </div>
         <div className="row">
           {scope === 'admin' && <Link className="btn" to={`/admin/events/${event.id}/edit`}>Edit</Link>}
+          {scope === 'me' && <Link className="btn" to={`/portal/events/${event.id}/view`}>Preview as guest</Link>}
           {scope === 'me' && <Link className="btn primary" to={`/portal/events/${event.id}/edit`}>Edit invitation</Link>}
+          <button className="btn" onClick={() => setShare(true)}>Share</button>
           <button className="btn" onClick={() => downloadCsv(`${base}/rsvps.csv`).catch((e) => toast(e.message))}>Download CSV</button>
         </div>
       </div>
 
-      {event.status === 'draft' ? <p className="card muted">This invitation is a draft. The link starts working once it is published.</p> : <CopyLink link={event.link} />}
+      {scope === 'me' && (
+        <div className={`status-bar ${event.status}`}>
+          <span>
+            {event.status === 'draft' && <><b>Not live yet.</b> Guests can’t open the link until you publish.</>}
+            {event.status === 'published' && <><b>Live.</b> Guests can open the invitation and reply.</>}
+            {event.status === 'closed' && <><b>Replies closed.</b> Guests can still view the invitation.</>}
+          </span>
+          <span className="row" style={{ gap: 8 }}>
+            {event.status !== 'published' && <button className="btn sm primary" disabled={statusBusy} onClick={() => setStatus('published')}>{event.status === 'closed' ? 'Reopen replies' : 'Publish invitation'}</button>}
+            {event.status === 'published' && <button className="btn sm" disabled={statusBusy} onClick={() => setStatus('closed')}>Close replies</button>}
+            {event.status !== 'draft' && <button className="btn sm ghost" disabled={statusBusy} onClick={() => { if (window.confirm('Take the invitation offline? The link will stop working until you publish again.')) setStatus('draft'); }}>Take offline</button>}
+          </span>
+        </div>
+      )}
+      {event.status === 'draft' ? (scope === 'admin' && <p className="card muted">This invitation is a draft. The link starts working once it is published.</p>) : <CopyLink link={event.link} />}
+      {share && <SharePanel event={event} previewTo={scope === 'me' ? `/portal/events/${event.id}/view` : `/i/${event.slug}`} onClose={() => setShare(false)} />}
 
       <div className="stats">
         <div className="stat hl"><b>{stats.headcount}</b><span>people coming</span></div>

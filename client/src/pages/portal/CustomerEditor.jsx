@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, CATEGORY_LABEL } from '../../api.js';
 import FieldForm from '../../components/FieldForm.jsx';
+import SharePanel from '../../components/SharePanel.jsx';
 import { CopyLink, toast } from '../../components/ui.jsx';
 import InvitationView from '../../invitations/InvitationView.jsx';
 import { previewSrc } from '../Home.jsx';
@@ -29,6 +30,8 @@ export default function CustomerEditor() {
   const [error, setError] = useState('');
   const [frame, setFrame] = useState('phone');
   const [replay, setReplay] = useState(0);
+  const [saved, setSaved] = useState(false);
+  const [share, setShare] = useState(false);
 
   const load = () => Promise.all([api.get(`${base}/form`), api.get(`${base}/designs`)]).then(([f, d]) => {
     setLoaded(f);
@@ -84,6 +87,7 @@ export default function CustomerEditor() {
       await api.patch(`${base}/details`, { details, theme });
       toast('Saved. Your guests see the new version now.');
       await load();
+      setSaved(true);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -104,7 +108,18 @@ export default function CustomerEditor() {
           <button className="btn primary" onClick={save} disabled={busy || !dirty}>{busy ? 'Saving…' : 'Save changes'}</button>
         </div>
       </div>
+      {saved && !dirty && (
+        <div className="saved-bar" role="status">
+          <span><b>Saved.</b> {event.status === 'published' ? 'Guests now see this version.' : 'Publish it from the invitation page when you are ready.'}</span>
+          <span className="row" style={{ gap: 8 }}>
+            <Link className="btn sm primary" to={`/portal/events/${id}/view`}>Preview as guest</Link>
+            <button className="btn sm" onClick={() => setShare(true)}>Share</button>
+          </span>
+        </div>
+      )}
+      {event.status === 'draft' && <p className="status-bar draft" style={{ margin: 0 }}><span><b>Not live yet.</b> Guests can’t open the link until you publish it on the <Link to={`/portal/events/${id}`} onClick={leave}>invitation page</Link>.</span></p>}
       {event.status !== 'draft' && <CopyLink link={event.link} />}
+      {share && <SharePanel event={event} previewTo={`/portal/events/${id}/view`} onClose={() => setShare(false)} />}
 
       <div className={`editor${frame === 'desktop' ? ' wide' : ''}`}>
         <form className="stack" onSubmit={save}>
@@ -150,7 +165,10 @@ export default function CustomerEditor() {
               <button type="button" className={frame === 'phone' ? 'on' : ''} onClick={() => setFrame('phone')}>Phone</button>
               <button type="button" className={frame === 'desktop' ? 'on' : ''} onClick={() => setFrame('desktop')}>Wide</button>
             </div>
-            <button type="button" className="btn sm" onClick={() => setReplay((r) => r + 1)}>Replay opening</button>
+            <span className="row" style={{ gap: 6 }}>
+              <button type="button" className="btn sm" onClick={() => setReplay((r) => r + 1)}>Replay opening</button>
+              <Link className="btn sm" to={`/portal/events/${id}/view`} onClick={leave}>Full screen</Link>
+            </span>
           </div>
           <div className={`phone ${frame === 'desktop' ? 'desktop' : ''}`}>
             <InvitationView key={`${design.key}-${replay}`} invitation={invitation} preview />

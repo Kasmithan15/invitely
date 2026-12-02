@@ -304,3 +304,19 @@ describe('customers edit their invitation details', () => {
     await b.patch(`/api/me/events/${ids.event_a}/details`).send({ details: { partner1: 'X' } }).expect(404);
   });
 });
+
+describe('customers publish their invitation', () => {
+  it('takes it offline, publishes it again and closes replies', async () => {
+    const a = await login('a@test.com', 'NewPassword1!');
+    await a.patch(`/api/me/events/${ids.event_a}/status`).send({ status: 'draft' }).expect(200);
+    expect((await request(app).get(`/api/public/invitations/${ids.slug_a}`)).status).toBe(404);
+    await a.patch(`/api/me/events/${ids.event_a}/status`).send({ status: 'published' }).expect(200);
+    expect((await request(app).get(`/api/public/invitations/${ids.slug_a}`)).status).toBe(200);
+    await a.patch(`/api/me/events/${ids.event_a}/status`).send({ status: 'closed' }).expect(200);
+    await request(app).post(`/api/public/invitations/${ids.slug_a}/rsvp`).send({ name: 'Late', status: 'attending' }).expect(403);
+    await a.patch(`/api/me/events/${ids.event_a}/status`).send({ status: 'published' }).expect(200);
+    await a.patch(`/api/me/events/${ids.event_a}/status`).send({ status: 'deleted' }).expect(400);
+    const b = await login('b@test.com', 'Password1!');
+    await b.patch(`/api/me/events/${ids.event_a}/status`).send({ status: 'draft' }).expect(404);
+  });
+});

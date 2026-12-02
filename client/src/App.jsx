@@ -22,6 +22,7 @@ const EventInsights = lazy(() => import('./pages/EventInsights.jsx'));
 const Account = lazy(() => import('./pages/Account.jsx'));
 const Updates = lazy(() => import('./pages/portal/Updates.jsx'));
 const CustomerEditor = lazy(() => import('./pages/portal/CustomerEditor.jsx'));
+const GuestView = lazy(() => import('./pages/portal/GuestView.jsx'));
 const AdminGuests = lazy(() => import('./pages/admin/Guests.jsx'));
 const AdminActivity = lazy(() => import('./pages/admin/Activity.jsx'));
 
@@ -66,6 +67,7 @@ export default function App() {
           <Route path="account" element={<Account />} />
         </Route>
 
+        <Route path="/portal/events/:id/view" element={<RequireRole role="customer"><GuestView /></RequireRole>} />
         <Route path="/portal" element={<RequireRole role="customer"><PortalLayout nav={portalNav} title="My portal" /></RequireRole>}>
           <Route index element={<MyEvents />} />
           <Route path="events/:id" element={<EventInsights scope="me" />} />
