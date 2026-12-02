@@ -6,9 +6,9 @@ import { useAuth } from '../auth.jsx';
 export function Logo() {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="8" fill="#f0708f" />
+      <rect width="32" height="32" rx="8" fill="#b8935a" />
       <path d="M6 11h20v13H6z" fill="#fff" />
-      <path d="M6 11l10 8 10-8" fill="none" stroke="#2d1b36" strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M6 11l10 8 10-8" fill="none" stroke="#2b231f" strokeWidth="2.2" strokeLinejoin="round" />
     </svg>
   );
 }

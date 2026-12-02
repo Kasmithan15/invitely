@@ -137,13 +137,13 @@ export default function EventInsights({ scope }) {
               <ResponsiveContainer>
                 <AreaChart data={timeline} margin={{ top: 10, right: 16, left: -16, bottom: 0 }}>
                   <defs>
-                    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#d1466b" stopOpacity=".35" /><stop offset="1" stopColor="#d1466b" stopOpacity="0" /></linearGradient>
+                    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8c6a3f" stopOpacity=".35" /><stop offset="1" stopColor="#8c6a3f" stopOpacity="0" /></linearGradient>
                   </defs>
                   <CartesianGrid vertical={false} strokeOpacity={0.15} />
                   <XAxis dataKey="day" tickLine={false} axisLine={false} fontSize={12} />
                   <YAxis allowDecimals={false} tickLine={false} axisLine={false} fontSize={12} />
                   <Tooltip />
-                  <Area type="monotone" dataKey="replies" name="Total replies" stroke="#d1466b" strokeWidth={2.5} fill="url(#g1)" />
+                  <Area type="monotone" dataKey="replies" name="Total replies" stroke="#8c6a3f" strokeWidth={2.5} fill="url(#g1)" />
                 </AreaChart>
               </ResponsiveContainer>
             )}

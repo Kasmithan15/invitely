@@ -9,7 +9,7 @@ export default function SharePanel({ event, previewTo, onClose }) {
   const link = event.link;
   const message = `You're invited! ${event.title}\n${link}`;
   useEffect(() => {
-    QRCode.toDataURL(link, { width: 560, margin: 1, color: { dark: '#2d1b36', light: '#ffffff' } }).then(setQr, () => setQr(''));
+    QRCode.toDataURL(link, { width: 560, margin: 1, color: { dark: '#2b231f', light: '#ffffff' } }).then(setQr, () => setQr(''));
   }, [link]);
   const downloadQr = () => {
     const a = Object.assign(document.createElement('a'), { href: qr, download: `${event.slug}-qr.png` });

@@ -58,7 +58,7 @@ export default function Dashboard() {
                 <XAxis type="number" allowDecimals={false} hide />
                 <YAxis type="category" dataKey="name" width={90} tickLine={false} axisLine={false} fontSize={13} />
                 <Tooltip cursor={{ fill: 'rgba(127,127,127,.08)' }} />
-                <Bar dataKey="events" fill="#d1466b" radius={[0, 6, 6, 0]} label={{ position: 'right', fontSize: 12 }} />
+                <Bar dataKey="events" fill="#8c6a3f" radius={[0, 6, 6, 0]} label={{ position: 'right', fontSize: 12 }} />
               </BarChart>
             </ResponsiveContainer>
           </div>

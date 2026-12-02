@@ -43,10 +43,10 @@ export default function Login() {
           <p>Design once, reuse for every customer, share a unique link and watch the replies arrive.</p>
         </div>
         <svg className="env" viewBox="0 0 300 200" aria-hidden="true">
-          <rect x="10" y="40" width="280" height="150" rx="10" fill="#f0708f" />
+          <rect x="10" y="40" width="280" height="150" rx="10" fill="#b8935a" />
           <rect x="34" y="10" width="232" height="140" rx="6" fill="#fff" transform="rotate(-4 150 80)" />
-          <text x="150" y="80" textAnchor="middle" fontFamily="Great Vibes" fontSize="34" fill="#2d1b36" transform="rotate(-4 150 80)">You’re invited</text>
-          <path d="M10 70 L150 140 L290 70 V190 H10Z" fill="#e65a7d" />
+          <text x="150" y="80" textAnchor="middle" fontFamily="Great Vibes" fontSize="34" fill="#2b231f" transform="rotate(-4 150 80)">You’re invited</text>
+          <path d="M10 70 L150 140 L290 70 V190 H10Z" fill="#7f9583" />
         </svg>
       </section>
       <section className="auth-form">

@@ -109,7 +109,7 @@ export default function Home() {
         <nav className="land-nav">
           <Link to="/" className="logo"><Logo /> Invitely</Link>
           <div className="row">
-            <Link to="/templates" className="tp-navlink" style={{ color: '#f7eff9', textDecoration: 'none', fontWeight: 500 }}>Templates</Link>
+            <Link to="/templates" className="tp-navlink" style={{ color: '#f5efe6', textDecoration: 'none', fontWeight: 500 }}>Templates</Link>
             <Link to={portal} className="btn primary">{user ? 'Open my portal' : 'Log in'}</Link>
           </div>
         </nav>
