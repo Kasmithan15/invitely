@@ -15,3 +15,6 @@ They are sample content for the "Royal Wedding" design; customers replace them w
 | anniversary-couch.jpg | https://unsplash.com/photos/elderly-couple-smiling-and-holding-hands-on-couch-km-QocCOSM4 | Vitaly Gariev |
 | corporate-hero.jpg | https://unsplash.com/es/fotos/hombre-hablando-en-el-escenario-con-el-publico-mirando-AMWQIpdsSHY | Carlos Gil |
 | corporate-audience.jpg | https://unsplash.com/photos/group-of-people-inside-white-room-V8KOZEUTx9E | Product School |
+| site-lights.jpg | https://unsplash.com/photos/clear-glass-chandelier-turned-on-during-nighttime-nroMmxBLQK4 | Christina Victoria Craft |
+| site-couple.jpg | https://unsplash.com/photos/newly-wed-couple-surrounded-by-people-throwing-confetti-pwJupDWJQ3s | Chris Dickens |
+| site-party.jpg | https://unsplash.com/photos/a-group-of-people-celebrating-with-confetti-and-balloons-4SKNDU85KOw | Unsplash contributor |
