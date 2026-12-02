@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { formatDate, formatTime } from '../../api.js';
-import { Countdown, GuestInfo, RsvpForm, Schedule, Venue, imageUrl } from '../shared/index.jsx';
+import { Countdown, GuestInfo, RsvpForm, Schedule, Venue, imageUrl, useSink } from '../shared/index.jsx';
 import './royal.css';
 
 /* Royal Wedding: the couple's picture hangs as framed art on a spot-lit palace wall.
@@ -91,6 +91,8 @@ export default function WeddingRoyal({ invitation, onRsvp, preview, intro = true
   const th = event.theme;
   const reduce = useReducedMotion();
   const [opened, setOpened] = useState(!intro);
+  const heroRef = useRef(null);
+  useSink(heroRef);
   const date = d.date ? new Date(`${d.date}T00:00:00`) : null;
   const gallery = (d.gallery || []).filter(Boolean);
   const usesSamples = [d.heroPhoto, ...gallery].some((u) => String(u).startsWith('stock:'));
@@ -113,7 +115,7 @@ export default function WeddingRoyal({ invitation, onRsvp, preview, intro = true
 
   return (
     <div className="inv ry" style={vars}>
-      <section className="ry-hero">
+      <section className="ry-hero" ref={heroRef}>
         {d.heroPhoto && (
           <WallArt
             src={imageUrl(d.heroPhoto)}
@@ -146,6 +148,7 @@ export default function WeddingRoyal({ invitation, onRsvp, preview, intro = true
         )}
       </section>
 
+      <div className="ry-after">
       <section className="ry-invite">
         <div className="ry-ornament" aria-hidden="true">✦</div>
         {d.message && <p className="ry-msg">{d.message}</p>}
@@ -172,6 +175,7 @@ export default function WeddingRoyal({ invitation, onRsvp, preview, intro = true
         {formatDate(d.date)} · {names}
         {usesSamples && <><br />Sample photos from Unsplash</>}
       </p>
+      </div>
     </div>
   );
 }

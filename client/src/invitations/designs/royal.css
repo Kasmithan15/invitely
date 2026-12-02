@@ -107,3 +107,14 @@
 .ry-title { z-index: 4; }
 @container (max-width: 600px) { .ry-plaque { top: 70%; padding: 8px 14px; white-space: normal; max-width: 86%; } .ry-plaque span { font-size: 10px; letter-spacing: .1em; } }
 @media (prefers-reduced-motion: reduce) { .ry-art-stage.hanging .ry-frame, .ry-plaque span { animation: none; } }
+
+/* ---------- sink and rise while scrolling ---------- */
+.inv.ry { overflow: clip; } /* clip (not hidden) so the sticky hero works */
+.ry-hero { position: sticky; top: 0; z-index: 0; transform-origin: 50% 100%;
+  transform: scale(calc(1 - var(--sink, 0) * .12)) translateY(calc(var(--sink, 0) * 5%));
+  filter: brightness(calc(1 - var(--sink, 0) * .45)) saturate(calc(1 - var(--sink, 0) * .3));
+  border-radius: calc(var(--sink, 0) * 32px); will-change: transform; }
+.ry-after { position: relative; z-index: 1; background: var(--i-bg); border-radius: 30px 30px 0 0; margin-top: -30px;
+  box-shadow: 0 -30px 50px -26px rgba(70, 30, 40, .45); }
+.ry-after::before { content: ""; position: absolute; top: 12px; left: 50%; width: 56px; height: 5px; margin-left: -28px; border-radius: 99px; background: color-mix(in srgb, var(--ry-gold) 55%, transparent); }
+@media (prefers-reduced-motion: reduce) { .ry-hero { position: relative; transform: none; filter: none; } }

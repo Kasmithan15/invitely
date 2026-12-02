@@ -334,3 +334,31 @@ export function Drift({ count = 12, className, seed = 3 }) {
     </div>
   );
 }
+
+/* "Sink and rise": as the guest scrolls, the first section sinks back (smaller, dimmer)
+   while the next section slides up over it. Sets --sink (0 → 1) on the element. */
+export function useSink(ref) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    // Scroll events don't bubble, so listen in the capture phase: this catches the page,
+    // the editor's phone preview and the design preview pane, whichever one scrolls.
+    let raf = 0;
+    let source = null;
+    const update = () => {
+      raf = 0;
+      const top = !source || source === document ? window.scrollY : source.scrollTop;
+      const p = Math.min(1, Math.max(0, top / Math.max(1, el.offsetHeight)));
+      el.style.setProperty('--sink', p.toFixed(3));
+    };
+    const onScroll = (e) => {
+      const t = e.target;
+      if (t !== document && !(t instanceof Element && t.contains(el))) return;
+      source = t;
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    update();
+    return () => { document.removeEventListener('scroll', onScroll, { capture: true }); cancelAnimationFrame(raf); };
+  }, [ref]);
+}
