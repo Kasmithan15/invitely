@@ -4,6 +4,7 @@ import { api, CATEGORY_LABEL } from '../api.js';
 import { homeFor, useAuth } from '../auth.jsx';
 import { Logo } from '../components/PortalLayout.jsx';
 import { useLoad } from '../components/ui.jsx';
+import useSink from '../components/useSink.js';
 
 // Rendered previews of each design live in public/previews/<template key>.jpg
 export const previewSrc = (key) => `${import.meta.env.BASE_URL}previews/${key}.jpg`;
@@ -102,10 +103,12 @@ export default function Home() {
   const templates = byCat.map((g) => g.designs[0]);
   const fan = [templates[1], templates[3], templates[0], templates[2], templates[4]].filter(Boolean);
   const portal = user ? homeFor(user.role) : '/login';
+  const top = useRef(null);
+  useSink(top); // the dark top sinks back while the page below rises over it
 
   return (
     <div className="landing">
-      <header className="land-top">
+      <header className="land-top" ref={top}>
         <nav className="land-nav">
           <Link to="/" className="logo"><Logo /> Invitely</Link>
           <div className="row">
@@ -136,24 +139,26 @@ export default function Home() {
         </section>
       </header>
 
-      <section className="land-section" id="designs">
-        <div>
-          <h2>{all.length || 20} designs for {byCat.length || 5} kinds of events</h2>
-          <p className="muted">At least four designs for every event. Customers pick the one they like, and each design can be used by many customers at once.</p>
-        </div>
-        <DesignPanels groups={byCat} />
-        <p className="dpanels-hint">Swipe to see every event type →</p>
-      </section>
+      <div className="land-after">
+        <section className="land-section" id="designs">
+          <div>
+            <h2>{all.length || 20} designs for {byCat.length || 5} kinds of events</h2>
+            <p className="muted">At least four designs for every event. Customers pick the one they like, and each design can be used by many customers at once.</p>
+          </div>
+          <DesignPanels groups={byCat} />
+          <p className="dpanels-hint">Swipe to see every event type →</p>
+        </section>
 
-      <section className="land-section">
-        <h2>How it works</h2>
-        <ol className="steps">
-          {STEPS.map(([title, text]) => (
-            <li key={title}><b>{title}</b><span className="muted">{text}</span></li>
-          ))}
-        </ol>
-      </section>
-      <footer className="footer">Invitely · E-Invitation Management System</footer>
+        <section className="land-section">
+          <h2>How it works</h2>
+          <ol className="steps">
+            {STEPS.map(([title, text]) => (
+              <li key={title}><b>{title}</b><span className="muted">{text}</span></li>
+            ))}
+          </ol>
+        </section>
+        <footer className="footer">Invitely · E-Invitation Management System</footer>
+      </div>
     </div>
   );
 }
