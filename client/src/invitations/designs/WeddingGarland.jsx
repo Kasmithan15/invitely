@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useMemo, useState } from 'react';
 import { formatDate, formatTime } from '../../api.js';
 import { Color } from 'three';
-import { Countdown, Envelope, GuestInfo, RsvpForm, Schedule, Venue, useTilt } from '../shared/index.jsx';
+import { Countdown, Envelope, GuestInfo, RsvpForm, Schedule, SinkAfter, SinkHero, Venue, useTilt } from '../shared/index.jsx';
 import { PetalShower, Scene3D } from '../shared/three.jsx';
 import './wedding.css';
 
@@ -91,57 +91,61 @@ export default function WeddingGarland({ invitation, onRsvp, preview, intro = tr
 
       {opened && (
         <div className="wed-page">
-          <div className="wed-stage" ref={tiltRef}>
-            <motion.article
-              className="wed-card"
-              initial={intro ? { y: 120, rotateX: 28, opacity: 0 } : false}
-              animate={{ y: 0, rotateX: tilt.rx, rotateY: tilt.ry, opacity: 1 }}
-              transition={{ type: 'spring', stiffness: 70, damping: 16 }}
-            >
-              <span className="wed-sheen" style={{ background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,.45), transparent 55%)` }} />
-              <Garland flower={th.flower} leaf={th.leaf} accent={th.accent} />
-              {d.photo && <img className="wed-photo" src={d.photo} alt={`${d.partner1} and ${d.partner2}`} />}
-              {d.hostLine && <p className="wed-lead">{d.hostLine}</p>}
-              <h1 className="wed-names">
-                {d.partner1}
-                <span className="wed-amp">&amp;</span>
-                {d.partner2}
-              </h1>
-              {(d.partner1Full || d.partner2Full) && <p className="wed-full">{[d.partner1Full, d.partner2Full].filter(Boolean).join(' and ')}</p>}
-              {d.message && <p className="wed-msg">{d.message}</p>}
-              {date && (
-                <div className="wed-date">
-                  <span>{date.toLocaleDateString(undefined, { weekday: 'long' })}</span>
-                  <b>{date.getDate()}<small>{date.toLocaleDateString(undefined, { month: 'long' })}</small></b>
-                  <span>{date.getFullYear()}{d.time ? ` · ${formatTime(d.time)}` : ''}</span>
-                </div>
-              )}
-              {d.venueName && <p className="wed-venue"><b>{d.venueName}</b>{d.venueAddress && <span>{d.venueAddress}</span>}</p>}
-              {invitation.guest && <p className="wed-guest">Dear {invitation.guest.name}, we would love you to be there.</p>}
-            </motion.article>
-            <p className="wed-scroll">Scroll for details and to reply</p>
-          </div>
+          <SinkHero className="wed-hero">
+            <div className="wed-stage" ref={tiltRef}>
+              <motion.article
+                className="wed-card"
+                initial={intro ? { y: 120, rotateX: 28, opacity: 0 } : false}
+                animate={{ y: 0, rotateX: tilt.rx, rotateY: tilt.ry, opacity: 1 }}
+                transition={{ type: 'spring', stiffness: 70, damping: 16 }}
+              >
+                <span className="wed-sheen" style={{ background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,.45), transparent 55%)` }} />
+                <Garland flower={th.flower} leaf={th.leaf} accent={th.accent} />
+                {d.photo && <img className="wed-photo" src={d.photo} alt={`${d.partner1} and ${d.partner2}`} />}
+                {d.hostLine && <p className="wed-lead">{d.hostLine}</p>}
+                <h1 className="wed-names">
+                  {d.partner1}
+                  <span className="wed-amp">&amp;</span>
+                  {d.partner2}
+                </h1>
+                {(d.partner1Full || d.partner2Full) && <p className="wed-full">{[d.partner1Full, d.partner2Full].filter(Boolean).join(' and ')}</p>}
+                {d.message && <p className="wed-msg">{d.message}</p>}
+                {date && (
+                  <div className="wed-date">
+                    <span>{date.toLocaleDateString(undefined, { weekday: 'long' })}</span>
+                    <b>{date.getDate()}<small>{date.toLocaleDateString(undefined, { month: 'long' })}</small></b>
+                    <span>{date.getFullYear()}{d.time ? ` · ${formatTime(d.time)}` : ''}</span>
+                  </div>
+                )}
+                {d.venueName && <p className="wed-venue"><b>{d.venueName}</b>{d.venueAddress && <span>{d.venueAddress}</span>}</p>}
+                {invitation.guest && <p className="wed-guest">Dear {invitation.guest.name}, we would love you to be there.</p>}
+              </motion.article>
+              <p className="wed-scroll">Scroll for details and to reply</p>
+            </div>
+          </SinkHero>
 
-          <div className="wed-details">
-            <section className="wed-panel">
-              <h2>The day</h2>
-              <Schedule items={d.schedule} />
-            </section>
-            <section className="wed-panel">
-              <h2>Counting down</h2>
-              <Countdown details={d} />
-              <GuestInfo details={d} />
-            </section>
-            <section className="wed-panel">
-              <h2>Where and when</h2>
-              <Venue details={d} title={event.title} />
-            </section>
-          </div>
+          <SinkAfter className="wed-after">
+            <div className="wed-details">
+              <section className="wed-panel">
+                <h2>The day</h2>
+                <Schedule items={d.schedule} />
+              </section>
+              <section className="wed-panel">
+                <h2>Counting down</h2>
+                <Countdown details={d} />
+                <GuestInfo details={d} />
+              </section>
+              <section className="wed-panel">
+                <h2>Where and when</h2>
+                <Venue details={d} title={event.title} />
+              </section>
+            </div>
 
-          <div className="wed-rsvp">
-            <RsvpForm invitation={invitation} onSubmit={onRsvp} preview={preview} burstColors={[th.flower, th.accent, th.leaf, '#fff']} />
-          </div>
-          <p className="wed-foot">{formatDate(d.date)} · With love, {d.partner1} &amp; {d.partner2}</p>
+            <div className="wed-rsvp">
+              <RsvpForm invitation={invitation} onSubmit={onRsvp} preview={preview} burstColors={[th.flower, th.accent, th.leaf, '#fff']} />
+            </div>
+            <p className="wed-foot">{formatDate(d.date)} · With love, {d.partner1} &amp; {d.partner2}</p>
+          </SinkAfter>
         </div>
       )}
     </div>

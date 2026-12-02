@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { Burst } from '../shared/index.jsx';
+import { Burst, SinkAfter, SinkHero } from '../shared/index.jsx';
 import { DetailSections, eventContent } from './content.jsx';
 import useWipe from './useWipe.js';
 import './interactive.css';
@@ -46,42 +46,47 @@ export default function ScratchReveal({ invitation, onRsvp, preview, intro = tru
     '--sr-rose': th.rose,
   };
 
+  const sink = invitation.event.category === 'wedding'; // weddings sink and rise while scrolling
   return (
     <div className="inv gx sr" style={vars}>
-      <section className="sr-hero">
-        <p className="sr-kicker">{invitation.guest ? `Dear ${invitation.guest.name} · ${c.kicker}` : c.kicker}</p>
-        <h1 className={c.script ? 'script' : ''}>{c.title}</h1>
-        {c.subtitle && <p className="sr-sub">{c.subtitle}</p>}
-        <div className="sr-coin-wrap">
-          <div className="sr-coin">
-            {date && (
-              <div className="sr-date">
-                <span>{date.toLocaleDateString(undefined, { month: 'long' })}</span>
-                <b>{date.getDate()}</b>
-                <span>{date.getFullYear()}</span>
-              </div>
-            )}
-            <motion.canvas
-              ref={canvas}
-              className="sr-foil"
-              {...handlers}
-              animate={{ opacity: done ? 0 : 1, scale: done ? 1.15 : 1 }}
-              transition={{ duration: reduce ? 0 : 0.7 }}
-              style={{ pointerEvents: done ? 'none' : 'auto' }}
-              aria-label="Gold foil. Scratch it to reveal the date."
-            />
+      <SinkHero on={sink}>
+        <section className="sr-hero">
+          <p className="sr-kicker">{invitation.guest ? `Dear ${invitation.guest.name} · ${c.kicker}` : c.kicker}</p>
+          <h1 className={c.script ? 'script' : ''}>{c.title}</h1>
+          {c.subtitle && <p className="sr-sub">{c.subtitle}</p>}
+          <div className="sr-coin-wrap">
+            <div className="sr-coin">
+              {date && (
+                <div className="sr-date">
+                  <span>{date.toLocaleDateString(undefined, { month: 'long' })}</span>
+                  <b>{date.getDate()}</b>
+                  <span>{date.getFullYear()}</span>
+                </div>
+              )}
+              <motion.canvas
+                ref={canvas}
+                className="sr-foil"
+                {...handlers}
+                animate={{ opacity: done ? 0 : 1, scale: done ? 1.15 : 1 }}
+                transition={{ duration: reduce ? 0 : 0.7 }}
+                style={{ pointerEvents: done ? 'none' : 'auto' }}
+                aria-label="Gold foil. Scratch it to reveal the date."
+              />
+            </div>
+            {done && !reduce && <Burst colors={[th.accent, th.rose, '#fff1c8', th.primary]} count={46} origin={{ x: '50%', y: '50%' }} />}
           </div>
-          {done && !reduce && <Burst colors={[th.accent, th.rose, '#fff1c8', th.primary]} count={46} origin={{ x: '50%', y: '50%' }} />}
-        </div>
-        {done ? (
-          <motion.p className="sr-when" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-            {d.time && `${d.time.replace(/^0/, '')} · `}{d.venueName}{d.venueAddress && `, ${d.venueAddress}`}
-          </motion.p>
-        ) : (
-          <button type="button" className="sr-skip" onClick={reveal}>Scratch the gold to reveal the date, or tap here</button>
-        )}
-      </section>
-      <DetailSections invitation={invitation} onRsvp={onRsvp} preview={preview} gallery={d.gallery || d.photos || []} burstColors={[th.accent, th.rose, th.primary]} />
+          {done ? (
+            <motion.p className="sr-when" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+              {d.time && `${d.time.replace(/^0/, '')} · `}{d.venueName}{d.venueAddress && `, ${d.venueAddress}`}
+            </motion.p>
+          ) : (
+            <button type="button" className="sr-skip" onClick={reveal}>Scratch the gold to reveal the date, or tap here</button>
+          )}
+        </section>
+      </SinkHero>
+      <SinkAfter on={sink}>
+        <DetailSections invitation={invitation} onRsvp={onRsvp} preview={preview} gallery={d.gallery || d.photos || []} burstColors={[th.accent, th.rose, th.primary]} />
+      </SinkAfter>
     </div>
   );
 }

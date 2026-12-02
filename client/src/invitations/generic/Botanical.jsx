@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { useMemo, useState } from 'react';
 import { DetailSections, WhenLine, eventContent } from './content.jsx';
 import './styles.css';
+import { SinkAfter, SinkHero } from '../shared/index.jsx';
 
 /* Botanical Wreath: a round wreath of leaves and blooms grows around the names when the guest taps. */
 function Wreath({ leaf, flower, accent, grown, reduce }) {
@@ -59,33 +60,38 @@ export default function Botanical({ invitation, onRsvp, preview, intro = true })
     '--bw-leaf': th.leaf, '--bw-flower': th.flower,
   };
 
+  const sink = invitation.event.category === 'wedding'; // weddings sink and rise while scrolling
   return (
     <div className="inv gx bw" style={vars}>
-      <section className="bw-hero">
-        <div className="bw-ring">
-          <Wreath leaf={th.leaf} flower={th.flower} accent={th.accent} grown={grown} reduce={reduce} />
-          <div className="bw-center">
-            {!grown ? (
-              <button type="button" className="bw-bud" onClick={() => setGrown(true)}>
-                <span className="bw-bud-mono">{c.monogram}</span>
-                <span className="bw-bud-tap">Tap to bloom</span>
-              </button>
-            ) : (
-              <>
-                <motion.p className="bw-kicker" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: t(1), duration: 0.8 }}>
-                  {invitation.guest ? `Dear ${invitation.guest.name}` : c.kicker}
-                </motion.p>
-                <motion.h1 className={c.script ? 'script' : ''} initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: t(1.3), duration: 1 }}>{c.title}</motion.h1>
-                {c.subtitle && <motion.p className="bw-sub" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: t(1.9), duration: 0.8 }}>{c.subtitle}</motion.p>}
-              </>
-            )}
+      <SinkHero on={sink}>
+        <section className="bw-hero">
+          <div className="bw-ring">
+            <Wreath leaf={th.leaf} flower={th.flower} accent={th.accent} grown={grown} reduce={reduce} />
+            <div className="bw-center">
+              {!grown ? (
+                <button type="button" className="bw-bud" onClick={() => setGrown(true)}>
+                  <span className="bw-bud-mono">{c.monogram}</span>
+                  <span className="bw-bud-tap">Tap to bloom</span>
+                </button>
+              ) : (
+                <>
+                  <motion.p className="bw-kicker" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: t(1), duration: 0.8 }}>
+                    {invitation.guest ? `Dear ${invitation.guest.name}` : c.kicker}
+                  </motion.p>
+                  <motion.h1 className={c.script ? 'script' : ''} initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: t(1.3), duration: 1 }}>{c.title}</motion.h1>
+                  {c.subtitle && <motion.p className="bw-sub" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: t(1.9), duration: 0.8 }}>{c.subtitle}</motion.p>}
+                </>
+              )}
+            </div>
           </div>
-        </div>
-        <motion.div className="bw-when" initial={{ opacity: 0, y: 10 }} animate={{ opacity: grown ? 1 : 0, y: grown ? 0 : 10 }} transition={{ delay: t(2.3), duration: 0.8 }}>
-          <WhenLine d={d} />
-        </motion.div>
-      </section>
-      <DetailSections invitation={invitation} onRsvp={onRsvp} preview={preview} gallery={d.gallery || d.photos || []} burstColors={[th.flower, th.leaf, th.accent]} />
+          <motion.div className="bw-when" initial={{ opacity: 0, y: 10 }} animate={{ opacity: grown ? 1 : 0, y: grown ? 0 : 10 }} transition={{ delay: t(2.3), duration: 0.8 }}>
+            <WhenLine d={d} />
+          </motion.div>
+        </section>
+      </SinkHero>
+      <SinkAfter on={sink}>
+        <DetailSections invitation={invitation} onRsvp={onRsvp} preview={preview} gallery={d.gallery || d.photos || []} burstColors={[th.flower, th.leaf, th.accent]} />
+      </SinkAfter>
     </div>
   );
 }

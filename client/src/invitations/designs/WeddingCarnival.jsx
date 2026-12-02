@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
 import { formatDate, formatTime } from '../../api.js';
-import { Countdown, GuestInfo, RsvpForm, Schedule, Venue } from '../shared/index.jsx';
+import { Countdown, GuestInfo, RsvpForm, Schedule, SinkAfter, SinkHero, Venue } from '../shared/index.jsx';
 import './carnival.css';
 
 /* Wedding Carnival: a pastel garden-carnival scene (arches, Ferris wheel, lanterns, pampas, balloons).
@@ -317,82 +317,86 @@ export default function WeddingCarnival({ invitation, onRsvp, preview, intro = t
 
   return (
     <div className="inv cv" style={vars}>
-      <section className="cv-stage">
-        <Scene theme={th} stage={stage} photoCouple={Boolean(d.couplePhoto || (d.groomPhoto && d.bridePhoto))} bgPhoto={d.backgroundPhoto} reduce={reduce} />
-        {d.groomPhoto && d.bridePhoto && (
-          <div className="cv-pair">
-            {[['groom', d.groomPhoto, -1, d.partner1], ['bride', d.bridePhoto, 1, d.partner2]].map(([who, src, side, name]) => (
-              <motion.div
-                key={who}
-                className={`cv-person ${who}`}
-                initial={{ x: `${side * 110}cqw` }}
-                animate={{ x: stage === 'closed' ? `${side * 110}cqw` : '0cqw' }}
-                transition={{ duration: reduce ? 0 : 2.6, ease: [0.3, 0.1, 0.3, 1] }}
-              >
-                <img className={stage === 'walk' ? 'cv-stepping' : ''} src={src} alt={name} />
-              </motion.div>
-            ))}
-          </div>
-        )}
-        {d.couplePhoto && !(d.groomPhoto && d.bridePhoto) && (
-          <motion.img
-            className="cv-photo"
-            src={d.couplePhoto}
-            alt={`${d.partner1} and ${d.partner2}`}
-            initial={{ y: 120, opacity: 0, scale: 0.9 }}
-            animate={stage === 'closed' ? { y: 120, opacity: 0, scale: 0.9 } : { y: [120, 0, -6, 0], opacity: 1, scale: 1 }}
-            transition={{ duration: reduce ? 0 : 2.2, ease: 'easeOut' }}
-          />
-        )}
-        <AnimatePresence>
-          {stage === 'done' && !reduce && (
-            <div className="cv-hearts" aria-hidden="true">
-              {Array.from({ length: 9 }, (_, i) => (
-                <motion.span key={i} initial={{ y: 0, opacity: 0, scale: 0.4 }} animate={{ y: -220 - i * 12, opacity: [0, 1, 0], scale: 1 }} transition={{ duration: 2.6, delay: i * 0.15 }} style={{ left: `${44 + ((i * 37) % 13)}%` }}>♥</motion.span>
+      <SinkHero>
+        <section className="cv-stage">
+          <Scene theme={th} stage={stage} photoCouple={Boolean(d.couplePhoto || (d.groomPhoto && d.bridePhoto))} bgPhoto={d.backgroundPhoto} reduce={reduce} />
+          {d.groomPhoto && d.bridePhoto && (
+            <div className="cv-pair">
+              {[['groom', d.groomPhoto, -1, d.partner1], ['bride', d.bridePhoto, 1, d.partner2]].map(([who, src, side, name]) => (
+                <motion.div
+                  key={who}
+                  className={`cv-person ${who}`}
+                  initial={{ x: `${side * 110}cqw` }}
+                  animate={{ x: stage === 'closed' ? `${side * 110}cqw` : '0cqw' }}
+                  transition={{ duration: reduce ? 0 : 2.6, ease: [0.3, 0.1, 0.3, 1] }}
+                >
+                  <img className={stage === 'walk' ? 'cv-stepping' : ''} src={src} alt={name} />
+                </motion.div>
               ))}
             </div>
           )}
-        </AnimatePresence>
-        <motion.aside
-          className="cv-sign"
-          initial={{ x: -40, opacity: 0, rotate: -3 }}
-          animate={stage === 'done' ? { x: 0, opacity: 1, rotate: -2 } : { x: -40, opacity: 0, rotate: -3 }}
-          transition={{ duration: 0.7, delay: 0.2 }}
-        >
-          <p className="cv-sign-title">{d.headline || 'Wedding Carnival'}</p>
-          <p className="cv-sign-names">{d.partner1} &amp; {d.partner2}</p>
-          {date && <p className="cv-sign-date">{date.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}{d.time && ` · ${formatTime(d.time)} onwards`}</p>}
-          {d.venueName && <p className="cv-sign-venue">{d.venueName}{d.venueAddress && <><br />{d.venueAddress}</>}</p>}
-          {d.themeNote && <p className="cv-sign-theme">{d.themeNote}</p>}
-        </motion.aside>
-
-        <AnimatePresence>
-          {stage === 'closed' && (
-            <motion.div className="cv-curtains" key="curtains" exit={{ opacity: 0 }} transition={{ delay: 0.9, duration: 0.3 }}>
-              <motion.div className="cv-curtain left" exit={{ x: '-102%' }} transition={{ duration: 1, ease: [0.6, 0, 0.3, 1] }} />
-              <motion.div className="cv-curtain right" exit={{ x: '102%' }} transition={{ duration: 1, ease: [0.6, 0, 0.3, 1] }} />
-              <motion.button type="button" className="cv-open" onClick={() => setStage('walk')} exit={{ opacity: 0, scale: 0.9 }}>
-                <small>{invitation.guest ? `Dear ${invitation.guest.name}, you’re invited to` : 'You’re invited to'}</small>
-                <b>{d.partner1} &amp; {d.partner2}</b>
-                <span>Tap to open</span>
-              </motion.button>
-            </motion.div>
+          {d.couplePhoto && !(d.groomPhoto && d.bridePhoto) && (
+            <motion.img
+              className="cv-photo"
+              src={d.couplePhoto}
+              alt={`${d.partner1} and ${d.partner2}`}
+              initial={{ y: 120, opacity: 0, scale: 0.9 }}
+              animate={stage === 'closed' ? { y: 120, opacity: 0, scale: 0.9 } : { y: [120, 0, -6, 0], opacity: 1, scale: 1 }}
+              transition={{ duration: reduce ? 0 : 2.2, ease: 'easeOut' }}
+            />
           )}
-        </AnimatePresence>
-      </section>
+          <AnimatePresence>
+            {stage === 'done' && !reduce && (
+              <div className="cv-hearts" aria-hidden="true">
+                {Array.from({ length: 9 }, (_, i) => (
+                  <motion.span key={i} initial={{ y: 0, opacity: 0, scale: 0.4 }} animate={{ y: -220 - i * 12, opacity: [0, 1, 0], scale: 1 }} transition={{ duration: 2.6, delay: i * 0.15 }} style={{ left: `${44 + ((i * 37) % 13)}%` }}>♥</motion.span>
+                ))}
+              </div>
+            )}
+          </AnimatePresence>
+          <motion.aside
+            className="cv-sign"
+            initial={{ x: -40, opacity: 0, rotate: -3 }}
+            animate={stage === 'done' ? { x: 0, opacity: 1, rotate: -2 } : { x: -40, opacity: 0, rotate: -3 }}
+            transition={{ duration: 0.7, delay: 0.2 }}
+          >
+            <p className="cv-sign-title">{d.headline || 'Wedding Carnival'}</p>
+            <p className="cv-sign-names">{d.partner1} &amp; {d.partner2}</p>
+            {date && <p className="cv-sign-date">{date.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}{d.time && ` · ${formatTime(d.time)} onwards`}</p>}
+            {d.venueName && <p className="cv-sign-venue">{d.venueName}{d.venueAddress && <><br />{d.venueAddress}</>}</p>}
+            {d.themeNote && <p className="cv-sign-theme">{d.themeNote}</p>}
+          </motion.aside>
 
-      <div className="cv-body">
-        {d.message && <p className="cv-msg">{d.message}</p>}
-        <div className="cv-grid">
-          <section className="cv-panel"><h2>The celebration</h2><Schedule items={d.schedule} /></section>
-          <section className="cv-panel"><h2>Counting down</h2><Countdown details={d} /><GuestInfo details={d} /></section>
-          <section className="cv-panel"><h2>Where and when</h2><Venue details={d} title={event.title} /></section>
+          <AnimatePresence>
+            {stage === 'closed' && (
+              <motion.div className="cv-curtains" key="curtains" exit={{ opacity: 0 }} transition={{ delay: 0.9, duration: 0.3 }}>
+                <motion.div className="cv-curtain left" exit={{ x: '-102%' }} transition={{ duration: 1, ease: [0.6, 0, 0.3, 1] }} />
+                <motion.div className="cv-curtain right" exit={{ x: '102%' }} transition={{ duration: 1, ease: [0.6, 0, 0.3, 1] }} />
+                <motion.button type="button" className="cv-open" onClick={() => setStage('walk')} exit={{ opacity: 0, scale: 0.9 }}>
+                  <small>{invitation.guest ? `Dear ${invitation.guest.name}, you’re invited to` : 'You’re invited to'}</small>
+                  <b>{d.partner1} &amp; {d.partner2}</b>
+                  <span>Tap to open</span>
+                </motion.button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </section>
+      </SinkHero>
+
+      <SinkAfter>
+        <div className="cv-body">
+          {d.message && <p className="cv-msg">{d.message}</p>}
+          <div className="cv-grid">
+            <section className="cv-panel"><h2>The celebration</h2><Schedule items={d.schedule} /></section>
+            <section className="cv-panel"><h2>Counting down</h2><Countdown details={d} /><GuestInfo details={d} /></section>
+            <section className="cv-panel"><h2>Where and when</h2><Venue details={d} title={event.title} /></section>
+          </div>
+          <div className="cv-rsvp">
+            <RsvpForm invitation={invitation} onSubmit={onRsvp} preview={preview} burstColors={[th.outfit, th.blush, th.sage, th.accent]} />
+          </div>
+          <p className="cv-foot">{formatDate(d.date)} · With love, {d.partner1} &amp; {d.partner2}</p>
         </div>
-        <div className="cv-rsvp">
-          <RsvpForm invitation={invitation} onSubmit={onRsvp} preview={preview} burstColors={[th.outfit, th.blush, th.sage, th.accent]} />
-        </div>
-        <p className="cv-foot">{formatDate(d.date)} · With love, {d.partner1} &amp; {d.partner2}</p>
-      </div>
+      </SinkAfter>
     </div>
   );
 }

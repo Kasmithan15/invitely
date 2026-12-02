@@ -337,18 +337,28 @@ export function Drift({ count = 12, className, seed = 3 }) {
 
 /* "Sink and rise": as the guest scrolls, the first section sinks back (smaller, dimmer)
    while the next section slides up over it. Sets --sink (0 → 1) on the element. */
-export function useSink(ref) {
+export function useSink(ref, on = true) {
   useEffect(() => {
     const el = ref.current;
-    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (!on || !el || matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     // Scroll events don't bubble, so listen in the capture phase: this catches the page,
     // the editor's phone preview and the design preview pane, whichever one scrolls.
     let raf = 0;
     let source = null;
+    // until the first scroll, guess the scroller from the nearest scrollable ancestor
+    for (let p = el.parentElement; p && !source; p = p.parentElement) {
+      if (/(auto|scroll)/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight) source = p;
+    }
     const update = () => {
       raf = 0;
-      const top = !source || source === document ? window.scrollY : source.scrollTop;
-      const p = Math.min(1, Math.max(0, top / Math.max(1, el.offsetHeight)));
+      const onPage = !source || source === document;
+      const top = onPage ? window.scrollY : source.scrollTop;
+      const view = onPage ? window.innerHeight : source.clientHeight;
+      const h = el.offsetHeight;
+      // a hero taller than the screen sticks by its bottom edge, so all of it is seen before it sinks
+      const over = Math.max(0, h - view);
+      el.style.top = `${-over}px`;
+      const p = Math.min(1, Math.max(0, (top - over) / Math.max(1, h - over)));
       el.style.setProperty('--sink', p.toFixed(3));
     };
     const onScroll = (e) => {
@@ -357,8 +367,28 @@ export function useSink(ref) {
       source = t;
       if (!raf) raf = requestAnimationFrame(update);
     };
+    const onResize = () => { if (!raf) raf = requestAnimationFrame(update); };
     document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    window.addEventListener('resize', onResize);
     update();
-    return () => { document.removeEventListener('scroll', onScroll, { capture: true }); cancelAnimationFrame(raf); };
-  }, [ref]);
+    return () => {
+      document.removeEventListener('scroll', onScroll, { capture: true });
+      window.removeEventListener('resize', onResize);
+      cancelAnimationFrame(raf);
+    };
+  }, [ref, on]);
+}
+
+/* Wrappers that give any design the sink-and-rise scroll: the hero goes in SinkHero,
+   everything after it in SinkAfter. With on={false} they render their children unchanged. */
+export function SinkHero({ on = true, className = '', children }) {
+  const ref = useRef(null);
+  useSink(ref, on);
+  if (!on) return children;
+  return <div ref={ref} className={`sink-hero ${className}`.trim()}>{children}</div>;
+}
+
+export function SinkAfter({ on = true, className = '', children }) {
+  if (!on) return children;
+  return <div className={`sink-after ${className}`.trim()}>{children}</div>;
 }

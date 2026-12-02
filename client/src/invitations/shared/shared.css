@@ -85,3 +85,16 @@
 @media (prefers-reduced-motion: reduce) {
   .inv *, .inv *::before, .inv *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- sink and rise while scrolling (SinkHero / SinkAfter) ---------- */
+.inv:has(.sink-hero) { overflow: clip; } /* clip (not hidden) so the sticky hero works */
+.sink-hero { position: sticky; top: 0; z-index: 0; transform-origin: 50% 100%;
+  transform: scale(calc(1 - var(--sink, 0) * .12)) translateY(calc(var(--sink, 0) * 5%));
+  filter: brightness(calc(1 - var(--sink, 0) * .45)) saturate(calc(1 - var(--sink, 0) * .3));
+  border-radius: calc(var(--sink, 0) * 32px); will-change: transform; }
+.sink-hero > section { border-radius: inherit; }
+.sink-after { position: relative; z-index: 1; background: var(--i-bg); border-radius: 30px 30px 0 0; margin-top: -30px; padding-top: 18px;
+  box-shadow: 0 -30px 50px -26px rgba(40, 20, 30, .45); }
+.sink-after::before { content: ""; position: absolute; top: 12px; left: 50%; width: 56px; height: 5px; margin-left: -28px; border-radius: 99px;
+  background: color-mix(in srgb, var(--i-accent) 55%, transparent); }
+@media (prefers-reduced-motion: reduce) { .sink-hero { position: relative; transform: none; filter: none; } }

@@ -120,7 +120,7 @@ export const TEMPLATES = [
       partner2Full: 'Diya Kapoor',
       message: 'request the pleasure of your company as we begin our journey together',
       heroPhoto: 'stock:royal-couple-art',
-      gallery: ['stock:royal-hero', 'stock:royal-hands', 'stock:royal-mehndi', 'stock:royal-venue'],
+      gallery: ['stock:royal-bouquet', 'stock:royal-roses', 'stock:royal-mehndi', 'stock:royal-venue'],
       date: '2027-11-20',
       time: '18:00',
       venueName: 'The Royal Palace Gardens',
@@ -438,8 +438,8 @@ const STYLES = {
 };
 
 const PHOTOS = {
-  wedding: { heroPhoto: 'stock:royal-hero', gallery: ['stock:royal-hands', 'stock:royal-venue'] },
-  engagement: { heroPhoto: 'stock:royal-mehndi', gallery: ['stock:royal-hands', 'stock:royal-venue'] },
+  wedding: { heroPhoto: 'stock:royal-bouquet', gallery: ['stock:royal-roses', 'stock:royal-venue'] },
+  engagement: { heroPhoto: 'stock:royal-mehndi', gallery: ['stock:royal-roses', 'stock:royal-venue'] },
   birthday: { heroPhoto: 'stock:birthday-hero', gallery: ['stock:birthday-candles'] },
   anniversary: { heroPhoto: 'stock:anniversary-hero', gallery: ['stock:anniversary-couch'] },
   corporate: { heroPhoto: 'stock:corporate-hero', gallery: ['stock:corporate-audience'] },

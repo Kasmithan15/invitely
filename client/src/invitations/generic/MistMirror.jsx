@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { imageUrl } from '../shared/index.jsx';
+import { imageUrl, SinkAfter, SinkHero } from '../shared/index.jsx';
 import { DetailSections, WhenLine, eventContent } from './content.jsx';
 import useWipe from './useWipe.js';
 import './interactive.css';
@@ -51,34 +51,39 @@ export default function MistMirror({ invitation, onRsvp, preview, intro = true }
     '--i-font': "'Jost', system-ui, sans-serif", '--i-display': "'Cormorant Garamond', Georgia, serif",
   };
 
+  const sink = invitation.event.category === 'wedding'; // weddings sink and rise while scrolling
   return (
     <div className="inv gx mm" style={vars}>
-      <section className="mm-hero">
-        {d.heroPhoto && <motion.img className="mm-photo" src={imageUrl(d.heroPhoto)} alt="" animate={{ scale: done ? 1.02 : 1.1 }} transition={{ duration: reduce ? 0 : 6, ease: 'easeOut' }} />}
-        <div className="mm-shade" />
-        <span className="mm-frame" aria-hidden="true" />
-        {done && (
-          <div className="mm-title">
-            <motion.p className="mm-kicker" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduce ? 0 : 0.6, duration: 0.8 }}>
-              {invitation.guest ? `Dear ${invitation.guest.name} · ${c.kicker}` : c.kicker}
-            </motion.p>
-            <motion.h1 className={c.script ? 'script' : ''} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : 0.9, duration: 1 }}>{c.title}</motion.h1>
-            {c.subtitle && <motion.p className="mm-sub" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduce ? 0 : 1.4, duration: 0.8 }}>{c.subtitle}</motion.p>}
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduce ? 0 : 1.8, duration: 0.8 }}><WhenLine d={d} /></motion.div>
-          </div>
-        )}
-        <motion.canvas
-          ref={canvas}
-          className="mm-mist"
-          {...handlers}
-          animate={{ opacity: done ? 0 : 1 }}
-          transition={{ duration: reduce ? 0 : 1.2 }}
-          style={{ pointerEvents: done ? 'none' : 'auto' }}
-          aria-label="Misty glass. Wipe it to see the invitation."
-        />
-        {!done && <button type="button" className="mm-skip" onClick={reveal}>Clear the mirror</button>}
-      </section>
-      <DetailSections invitation={invitation} onRsvp={onRsvp} preview={preview} gallery={d.gallery || d.photos || []} burstColors={[th.accent, '#f0708f', '#ffffff']} />
+      <SinkHero on={sink}>
+        <section className="mm-hero">
+          {d.heroPhoto && <motion.img className="mm-photo" src={imageUrl(d.heroPhoto)} alt="" animate={{ scale: done ? 1.02 : 1.1 }} transition={{ duration: reduce ? 0 : 6, ease: 'easeOut' }} />}
+          <div className="mm-shade" />
+          <span className="mm-frame" aria-hidden="true" />
+          {done && (
+            <div className="mm-title">
+              <motion.p className="mm-kicker" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduce ? 0 : 0.6, duration: 0.8 }}>
+                {invitation.guest ? `Dear ${invitation.guest.name} · ${c.kicker}` : c.kicker}
+              </motion.p>
+              <motion.h1 className={c.script ? 'script' : ''} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : 0.9, duration: 1 }}>{c.title}</motion.h1>
+              {c.subtitle && <motion.p className="mm-sub" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduce ? 0 : 1.4, duration: 0.8 }}>{c.subtitle}</motion.p>}
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduce ? 0 : 1.8, duration: 0.8 }}><WhenLine d={d} /></motion.div>
+            </div>
+          )}
+          <motion.canvas
+            ref={canvas}
+            className="mm-mist"
+            {...handlers}
+            animate={{ opacity: done ? 0 : 1 }}
+            transition={{ duration: reduce ? 0 : 1.2 }}
+            style={{ pointerEvents: done ? 'none' : 'auto' }}
+            aria-label="Misty glass. Wipe it to see the invitation."
+          />
+          {!done && <button type="button" className="mm-skip" onClick={reveal}>Clear the mirror</button>}
+        </section>
+      </SinkHero>
+      <SinkAfter on={sink}>
+        <DetailSections invitation={invitation} onRsvp={onRsvp} preview={preview} gallery={d.gallery || d.photos || []} burstColors={[th.accent, '#f0708f', '#ffffff']} />
+      </SinkAfter>
     </div>
   );
 }
